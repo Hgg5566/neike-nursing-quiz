@@ -591,6 +591,43 @@
     }
     .ans-correct { color: var(--success); }
     .ans-wrong { color: var(--danger); }
+    .analysis-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .analysis-card {
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 3.5px;
+    }
+    .analysis-card.official {
+      border-left-color: var(--primary);
+    }
+    .analysis-card.ai {
+      border-left-color: var(--success);
+    }
+    .analysis-card-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    .analysis-card.official .analysis-card-head {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .analysis-card.ai .analysis-card-head {
+      background: var(--success-soft);
+      color: var(--success);
+    }
     .analysis-text {
       font-size: 14px;
       color: var(--text-secondary);
@@ -1046,7 +1083,7 @@
         <div class="ans-row">
           <div class="ans-summary" id="qAnsSummary"></div>
         </div>
-        <div class="analysis-text" id="qAnalysisText"></div>
+        <div class="analysis-blocks" id="qAnalysisBlocks"></div>
       </div>
     </article>
 
@@ -1451,14 +1488,28 @@
       }
       $('qAnsSummary').innerHTML = summaryHtml;
 
-      const anaEl = $('qAnalysisText');
-      if (q.analysis) {
-        anaEl.innerHTML = formatRich(q.analysis);
-        anaEl.classList.remove('hidden');
-      } else {
-        anaEl.innerHTML = '<span style="color:var(--text-muted)">暂无解析。</span>';
-        anaEl.classList.remove('hidden');
+      const blocksEl = $('qAnalysisBlocks');
+      const parts = [];
+      if (q.officialAnalysis) {
+        parts.push(
+          `<div class="analysis-card official">` +
+            `<div class="analysis-card-head">📘 官方解析</div>` +
+            `<div class="analysis-text">${formatRich(q.officialAnalysis)}</div>` +
+          `</div>`
+        );
       }
+      if (q.aiAnalysis) {
+        parts.push(
+          `<div class="analysis-card ai">` +
+            `<div class="analysis-card-head">✨ AI 解析</div>` +
+            `<div class="analysis-text">${formatRich(q.aiAnalysis)}</div>` +
+          `</div>`
+        );
+      }
+      if (!parts.length) {
+        parts.push(`<div class="analysis-text" style="color:var(--text-muted)">暂无解析。</div>`);
+      }
+      blocksEl.innerHTML = parts.join('');
       $('qAnalysisBox').classList.remove('hidden');
     } else {
       $('qAnalysisBox').classList.add('hidden');
@@ -1600,7 +1651,8 @@
     const hits = ALL_QS.filter(item =>
       item.stem.toLowerCase().includes(q) ||
       item.options.some(o => o.text.toLowerCase().includes(q)) ||
-      item.analysis.toLowerCase().includes(q) ||
+      (item.officialAnalysis || '').toLowerCase().includes(q) ||
+      (item.aiAnalysis || '').toLowerCase().includes(q) ||
       item.id.toLowerCase().includes(q)
     );
     $('searchCount').textContent = `找到 ${hits.length} 道匹配题目${hits.length > 60 ? '（仅显示前 60 条）' : ''}`;
