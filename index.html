@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>内科护理学第11章 · 交互式刷题复习系统（741题）</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #19233d;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-soft: rgba(56, 189, 248, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    .hidden { display: none !important; }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    .brand-text {
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .icon-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-label { display: inline; }
+
+    /* Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Hero / Stats */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .hero-top h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .hero-top p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 800; line-height: 1.2; }
+    .stat-val.blue { color: var(--primary); }
+    .stat-val.green { color: var(--success); }
+    .stat-val.red { color: var(--danger); }
+    .stat-val.amber { color: var(--warning); }
+    .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* Section Headings */
+    .sec-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 22px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sec-title small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+
+    /* Mode Cards */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mode-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-lg);
+    }
+    .mode-card .mc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mode-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .mode-icon.blue { background: var(--primary-soft); color: var(--primary); }
+    .mode-icon.red { background: var(--danger-soft); color: var(--danger); }
+    .mode-icon.amber { background: var(--warning-soft); color: var(--warning); }
+    .mode-icon.green { background: var(--success-soft); color: var(--success); }
+    .mode-icon.purple { background: var(--purple-soft); color: var(--purple); }
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .mode-title { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .mode-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+    /* Exam Controls Row */
+    .exam-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pill-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--purple); }
+
+    /* Chapter Cards */
+    .ch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .ch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: all 0.15s;
+    }
+    .ch-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .ch-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .ch-tag { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 6px; }
+    .ch-meta { font-size: 12px; color: var(--text-muted); }
+    .ch-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+
+    /* Systems Grid */
+    .sys-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .sys-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      transition: all 0.15s;
+    }
+    .sys-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .sys-name { font-size: 14px; font-weight: 600; }
+    .sys-info { font-size: 12px; color: var(--text-muted); }
+
+    .footer-bar {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .danger-link {
+      color: var(--danger);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .danger-link:hover { background: var(--danger-soft); }
+
+    /* Quiz View */
+    .quiz-subbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+    .quiz-info-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .quiz-title { font-size: 14px; font-weight: 700; }
+    .quiz-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+    .timer-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--warning);
+      background: var(--warning-soft);
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+    }
+    .quiz-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .seg-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      color: var(--text-muted);
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .q-progress-wrap {
+      width: 100%;
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .q-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.2s ease;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .badge-id { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); }
+    .badge-sys { background: var(--primary-soft); color: var(--primary); }
+    .badge-wrong { background: var(--danger-soft); color: var(--danger); }
+    .badge-trap { background: var(--warning-soft); color: var(--warning); }
+
+    .q-stem {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.65;
+      margin-bottom: 18px;
+      white-space: pre-wrap;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15px;
+      line-height: 1.5;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover:not(.locked) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .opt-label {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .opt-text { flex: 1; }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .opt-btn.selected .opt-label {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+    .opt-btn.correct .opt-label {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .opt-btn.wrong .opt-label {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    .opt-btn.locked { cursor: default; }
+
+    /* Trap Banner & Analysis */
+    .trap-banner {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--warning-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .trap-banner strong { color: var(--warning); }
+
+    .analysis-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .ans-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ans-summary {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .ans-correct { color: var(--success); }
+    .ans-wrong { color: var(--danger); }
+    .analysis-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .analysis-text strong { color: var(--text); }
+
+    .q-bottom-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); color: #fff; border-color: var(--primary-hover); }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.06); color: #fff; }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    .kbd-hint {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    /* Settings Popover */
+    .settings-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding-top: 6px;
+      width: 100%;
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+    }
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Exam Result View */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .result-score {
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 10px 0 4px;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h2 { font-size: 16px; font-weight: 700; }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      line-height: 1;
+    }
+    .close-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Answer Sheet */
+    .sheet-filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 7px;
+    }
+    .sheet-cell {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-cell.ok { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .sheet-cell.err { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .sheet-cell.picked { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .sheet-cell.current { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    /* Search */
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .search-item:hover { border-color: var(--primary); }
+    .search-stem { font-size: 14px; font-weight: 600; margin: 4px 0; }
+    .search-ans { font-size: 12.5px; color: var(--success); font-weight: 600; }
+
+    /* Cheat Sheet Table */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .cs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .cs-table th, .cs-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .cs-table th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--text-secondary);
+      position: sticky;
+      top: -16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stats-grid, .result-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .ch-grid { grid-template-columns: 1fr; }
+      .sys-grid { grid-template-columns: repeat(2, 1fr); }
+      .btn-label { display: none; }
+      .q-card { padding: 16px; }
+      .q-stem { font-size: 15.5px; }
+      .opt-btn { font-size: 14px; padding: 11px 12px; }
+      .kbd-hint { display: none; }
+    }
+    @media (max-width: 480px) {
+      .quick-grid { grid-template-columns: 1fr; }
+      .sys-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="btnHomeBrand" title="返回首页">
+      <div class="brand-icon">护</div>
+      <div class="brand-text">
+        <div class="brand-title">内科护理学第11章</div>
+        <div class="brand-sub">交互式刷题复习系统 · 741题全解析</div>
+      </div>
+    </button>
+    <div class="nav-actions">
+      <button class="icon-btn" id="btnOpenSearch" title="全库搜题">🔍 <span class="btn-label">搜题</span></button>
+      <button class="icon-btn" id="btnOpenCheat" title="考前速查">📋 <span class="btn-label">速查</span></button>
+      <button class="icon-btn" id="btnTheme" title="切换浅色/深色主题">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- HOME VIEW -->
+  <section id="viewHome">
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <h1>第 11 章综合复习控制台</h1>
+          <p>覆盖呼吸、泌尿、传染病、循环、内分泌、风湿、神经、消化、血液 9 大内科系统｜全 741 题逐题精析｜离线可用，进度自动保存</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">已刷题数</div>
+          <div class="stat-val blue" id="statDone">0</div>
+          <div class="stat-sub" id="statDoneSub">共 741 题（0%）</div>
+          <div class="progress-track"><div class="progress-fill" id="statBar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">总体正确率</div>
+          <div class="stat-val green" id="statAcc">--</div>
+          <div class="stat-sub" id="statAccSub">答对 0 / 答错 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">动态错题本</div>
+          <div class="stat-val red" id="statWrong">0</div>
+          <div class="stat-sub">刷题答错自动收录</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">我的收藏</div>
+          <div class="stat-val amber" id="statFav">0</div>
+          <div class="stat-sub">重点难点随时回顾</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title"><span>🎯 快捷训练入口</span><small>推荐先攻克 98 道错题与 13 道防踩雷题</small></div>
+    <div class="quick-grid">
+      <button class="mode-card" id="btnAllQuiz">
+        <div class="mc-head">
+          <span class="mode-icon blue">📚</span>
+          <span class="mode-badge" id="badgeAll">741 题</span>
+        </div>
+        <div class="mode-title">全部题库顺序刷</div>
+        <div class="mode-desc">完整涵盖 11.1–11.4 全部单选题，每题均配专业解析</div>
+      </button>
+
+      <button class="mode-card" id="btnOrigWrong">
+        <div class="mc-head">
+          <span class="mode-icon red">❗</span>
+          <span class="mode-badge" id="badgeOrigWrong">98 题</span>
+        </div>
+        <div class="mode-title">原卷错题与漏题专练</div>
+        <div class="mode-desc">每题均配备精析，精准补齐个人薄弱点</div>
+      </button>
+
+      <button class="mode-card" id="btnTrapQuiz">
+        <div class="mc-head">
+          <span class="mode-icon amber">⚠️</span>
+          <span class="mode-badge" id="badgeTrap">13 题</span>
+        </div>
+        <div class="mode-title">原题库防踩雷专练</div>
+        <div class="mode-desc">集中攻克同题异答、录错及旧题库口径差异题</div>
+      </button>
+
+      <button class="mode-card" id="btnWrongBook">
+        <div class="mc-head">
+          <span class="mode-icon red">📕</span>
+          <span class="mode-badge" id="badgeWrongBook">0 题</span>
+        </div>
+        <div class="mode-title">动态错题本</div>
+        <div class="mode-desc">练习答错自动加入，掌握后可手动移出</div>
+      </button>
+
+      <button class="mode-card" id="btnFavBook">
+        <div class="mc-head">
+          <span class="mode-icon amber">⭐</span>
+          <span class="mode-badge" id="badgeFavBook">0 题</span>
+        </div>
+        <div class="mode-title">我的收藏夹</div>
+        <div class="mode-desc">集中复习标记星标的易混高频题</div>
+      </button>
+
+      <div class="mode-card" style="cursor:default">
+        <div class="mc-head">
+          <span class="mode-icon purple">⏱️</span>
+          <span class="mode-badge">模拟考</span>
+        </div>
+        <div class="mode-title">随机组卷模拟考试</div>
+        <div class="mode-desc">倒计时答题，交卷统一判分并回顾错题解析</div>
+        <div class="exam-btns">
+          <button class="pill-btn" id="btnExam50">50题 / 45分</button>
+          <button class="pill-btn" id="btnExam100">100题 / 90分</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title"><span>📖 按章节刷题</span><small>与原课程小节 1:1 对应</small></div>
+    <div class="ch-grid" id="chapterGrid"></div>
+
+    <div class="sec-title"><span>🩺 按九大系统专项突破</span><small>已将 11.3 Q108（大咯血）归入呼吸系统</small></div>
+    <div class="sys-grid" id="systemGrid"></div>
+
+    <div class="footer-bar">
+      <span>内科护理学第 11 章刷题复习系统 · 数据更新 2026-12-23 · 仅供学习复习使用</span>
+      <button class="danger-link" id="btnResetAll">清除全部本地学习进度</button>
+    </div>
+  </section>
+
+  <!-- QUIZ VIEW -->
+  <section id="viewQuiz" class="hidden">
+    <div class="quiz-subbar">
+      <div class="quiz-info-left">
+        <button class="icon-btn" id="btnBackHome">← 返回</button>
+        <span class="quiz-title" id="quizTitle">全部题库</span>
+        <span class="quiz-counter" id="quizCounter">1 / 741</span>
+        <span class="timer-pill hidden" id="examTimer">45:00</span>
+      </div>
+      <div class="quiz-tools">
+        <div class="seg-toggle" id="modeToggle">
+          <button class="seg-btn active" data-mode="practice">刷题</button>
+          <button class="seg-btn" data-mode="memorize">背题</button>
+        </div>
+        <button class="icon-btn" id="btnFavToggle" title="收藏/取消收藏">☆</button>
+        <button class="icon-btn" id="btnOpenSheet">答题卡</button>
+        <button class="icon-btn" id="btnToggleOpts" title="练习设置">⚙️</button>
+      </div>
+      <div class="settings-row hidden" id="quizSettings">
+        <label class="switch-label"><input type="checkbox" id="chkShuffle"> 乱序出题</label>
+        <label class="switch-label"><input type="checkbox" id="chkAutoNext"> 答对自动下一题</label>
+        <span style="color:var(--text-muted)">快捷键：<kbd>A</kbd>-<kbd>E</kbd>/<kbd>1</kbd>-<kbd>5</kbd> 作答，<kbd>←</kbd><kbd>→</kbd> 切题</span>
+      </div>
+    </div>
+
+    <div class="q-progress-wrap"><div class="q-progress-fill" id="qProgressFill" style="width:0%"></div></div>
+
+    <article class="q-card">
+      <div class="q-meta">
+        <div class="q-badges" id="qBadges"></div>
+        <button class="icon-btn hidden" id="btnRemoveWrong" style="color:var(--success);border-color:var(--success)">✓ 移出错题本</button>
+      </div>
+      <div class="q-stem" id="qStem"></div>
+      <div class="options-list" id="qOptions"></div>
+      <div class="trap-banner hidden" id="qTrapBanner"></div>
+      <div class="analysis-box hidden" id="qAnalysisBox">
+        <div class="ans-row">
+          <div class="ans-summary" id="qAnsSummary"></div>
+        </div>
+        <div class="analysis-text" id="qAnalysisText"></div>
+      </div>
+    </article>
+
+    <div class="q-bottom-bar">
+      <button class="btn" id="btnPrev">← 上一题</button>
+      <button class="btn hidden" id="btnSubmitExam" style="background:var(--purple);border-color:var(--purple);color:#fff">交卷判分</button>
+      <button class="btn btn-primary" id="btnNext">下一题 →</button>
+    </div>
+    <div class="kbd-hint">提示：按 <kbd>A</kbd>–<kbd>E</kbd> 或 <kbd>1</kbd>–<kbd>5</kbd> 快速选择答案，按 <kbd>←</kbd> / <kbd>→</kbd> 切换题目</div>
+  </section>
+
+  <!-- EXAM RESULT VIEW -->
+  <section id="viewResult" class="hidden">
+    <div class="result-card">
+      <div style="font-size:14px;color:var(--text-muted);font-weight:600" id="resSubtitle">模拟考试成绩单</div>
+      <div class="result-score" id="resScore">0</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px" id="resGrade">继续加油！</div>
+      <div style="font-size:13px;color:var(--text-muted)" id="resTimeUsed">用时 00:00</div>
+      <div class="result-grid">
+        <div class="stat-box"><div class="stat-label">答对</div><div class="stat-val green" id="resOk">0</div></div>
+        <div class="stat-box"><div class="stat-label">答错</div><div class="stat-val red" id="resErr">0</div></div>
+        <div class="stat-box"><div class="stat-label">未答</div><div class="stat-val amber" id="resSkip">0</div></div>
+        <div class="stat-box"><div class="stat-label">正确率</div><div class="stat-val blue" id="resAcc">0%</div></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-danger" id="btnReviewExamWrong">查看错题解析</button>
+        <button class="btn btn-primary" id="btnReviewExamAll">回顾整份试卷</button>
+        <button class="btn" id="btnResultHome">返回首页</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ANSWER SHEET MODAL -->
+<div class="modal-backdrop hidden" id="modalSheet">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>答题卡（点击题号跳转）</h2>
+      <button class="close-btn" data-close="modalSheet">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="sheet-filters" id="sheetFilters">
+        <button class="tab-btn active" data-filter="all">全部</button>
+        <button class="tab-btn" data-filter="unanswered">未答</button>
+        <button class="tab-btn" data-filter="wrong">答错</button>
+        <button class="tab-btn" data-filter="correct">答对</button>
+      </div>
+      <div class="sheet-grid" id="sheetGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH MODAL -->
+<div class="modal-backdrop hidden" id="modalSearch">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>全库搜题（741 题实时检索）</h2>
+      <button class="close-btn" data-close="modalSearch">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="search-input" id="searchInput" placeholder="输入关键词搜索题干、选项或解析（例如：洋地黄、青霉素、颅内压）...">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px" id="searchCount">请输入关键词开始检索</div>
+      <div id="searchResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHEAT SHEET MODAL -->
+<div class="modal-backdrop hidden" id="modalCheat">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>考前 5 分钟超级速查表</h2>
+      <button class="close-btn" data-close="modalCheat">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs" id="cheatTabs">
+        <button class="tab-btn active" data-tab="numbers">高频数值</button>
+        <button class="tab-btn" data-tab="drugs">首选药与禁用红线</button>
+        <button class="tab-btn" data-tab="traps">12 处防踩雷清单</button>
+      </div>
+      <div id="cheatContent"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="./questions.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const DATA = window.QUIZ_DATA;
+  if (!DATA || !Array.isArray(DATA.questions)) {
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>题库文件加载失败</h2><p>请确认 questions.js 与 index.html 位于同一目录。</p></div>';
+    return;
+  }
+
+  const STORAGE_KEY = 'neike_ch11_quiz_v1';
+  const ALL_QS = DATA.questions;
+  const Q_MAP = new Map(ALL_QS.map(q => [q.id, q]));
+
+  // Default state
+  let store = {
+    theme: 'light',
+    records: {},     // id -> { choice, correct }
+    wrongBook: [],   // array of question ids
+    favs: [],        // array of question ids
+    autoNext: false,
+    shuffle: false
+  };
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        store = Object.assign(store, parsed);
+        if (!Array.isArray(store.wrongBook)) store.wrongBook = [];
+        if (!Array.isArray(store.favs)) store.favs = [];
+        if (!store.records || typeof store.records !== 'object') store.records = {};
+      }
+    } catch (e) {}
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  // Active session state
+  let session = {
+    title: '',
+    list: [],
+    index: 0,
+    mode: 'practice', // 'practice' | 'memorize' | 'exam' | 'examReview'
+    isWrongBookView: false,
+    examAnswers: {},
+    examSubmitted: false,
+    examDuration: 0,
+    examRemain: 0,
+    timerId: null,
+    sheetFilter: 'all'
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function escHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  function formatRich(str) {
+    // Escape HTML first, then render markdown **bold** safely
+    return escHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    $('btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
+  }
+
+  function stopTimer() {
+    if (session.timerId) {
+      clearInterval(session.timerId);
+      session.timerId = null;
+    }
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function showView(viewId) {
+    ['viewHome', 'viewQuiz', 'viewResult'].forEach(v => $(v).classList.toggle('hidden', v !== viewId));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // Render Home Dashboard
+  function renderHome() {
+    stopTimer();
+    const total = ALL_QS.length;
+    const recKeys = Object.keys(store.records).filter(id => Q_MAP.has(id));
+    const doneCount = recKeys.length;
+    const okCount = recKeys.filter(id => store.records[id].correct).length;
+    const errCount = doneCount - okCount;
+    const pct = total ? Math.round((doneCount / total) * 100) : 0;
+    const acc = doneCount ? Math.round((okCount / doneCount) * 100) : null;
+
+    $('statDone').textContent = doneCount;
+    $('statDoneSub').textContent = `共 ${total} 题（${pct}%）`;
+    $('statBar').style.width = pct + '%';
+    $('statAcc').textContent = acc === null ? '--' : acc + '%';
+    $('statAccSub').textContent = `答对 ${okCount} / 答错 ${errCount}`;
+    $('statWrong').textContent = store.wrongBook.length;
+    $('statFav').textContent = store.favs.length;
+
+    $('badgeAll').textContent = `${total} 题`;
+    $('badgeOrigWrong').textContent = `${DATA.meta.wrongCount} 题`;
+    $('badgeTrap').textContent = `${DATA.meta.trapCount} 题`;
+    $('badgeWrongBook').textContent = `${store.wrongBook.length} 题`;
+    $('badgeFavBook').textContent = `${store.favs.length} 题`;
+
+    // Chapters
+    const chGrid = $('chapterGrid');
+    chGrid.innerHTML = '';
+    DATA.meta.chapters.forEach(ch => {
+      const qs = ALL_QS.filter(q => q.chapter === ch.id);
+      const done = qs.filter(q => store.records[q.id]).length;
+      const p = qs.length ? Math.round((done / qs.length) * 100) : 0;
+      const btn = document.createElement('button');
+      btn.className = 'ch-card';
+      btn.innerHTML = `
+        <div class="ch-head">
+          <span class="ch-tag">${escHtml(ch.id)}</span>
+          <span class="ch-meta">${done} / ${qs.length} 题（${p}%）</span>
+        </div>
+        <div class="ch-name">${escHtml(ch.name)}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div>
+      `;
+      btn.onclick = () => startSession(`${ch.id} ${ch.name}`, qs, 'practice');
+      chGrid.appendChild(btn);
+    });
+
+    // Systems
+    const sysGrid = $('systemGrid');
+    sysGrid.innerHTML = '';
+    DATA.meta.systems.forEach(sys => {
+      const qs = ALL_QS.filter(q => q.system === sys);
+      const done = qs.filter(q => store.records[q.id]).length;
+      const btn = document.createElement('button');
+      btn.className = 'sys-btn';
+      btn.innerHTML = `
+        <span class="sys-name">${escHtml(sys)}</span>
+        <span class="sys-info">${done}/${qs.length}</span>
+      `;
+      btn.onclick = () => startSession(`${sys}专项`, qs, 'practice');
+      sysGrid.appendChild(btn);
+    });
+
+    showView('viewHome');
+  }
+
+  // Start Session
+  function startSession(title, rawList, mode = 'practice', opts = {}) {
+    if (!rawList || rawList.length === 0) {
+      showToast('当前列表暂无题目');
+      return;
+    }
+    stopTimer();
+    const shouldShuffle = mode === 'exam' || (opts.forceOrder ? false : store.shuffle);
+    session = {
+      title,
+      list: shouldShuffle ? shuffleArr(rawList) : rawList.slice(),
+      index: opts.startIndex || 0,
+      mode,
+      isWrongBookView: !!opts.isWrongBookView,
+      examAnswers: opts.examAnswers || {},
+      examSubmitted: mode === 'examReview',
+      examDuration: opts.duration || 0,
+      examRemain: opts.duration || 0,
+      timerId: null,
+      sheetFilter: 'all'
+    };
+
+    if (mode === 'exam') {
+      $('examTimer').classList.remove('hidden');
+      $('modeToggle').classList.add('hidden');
+      $('btnSubmitExam').classList.remove('hidden');
+      updateTimerText();
+      session.timerId = setInterval(() => {
+        session.examRemain--;
+        updateTimerText();
+        if (session.examRemain <= 0) {
+          stopTimer();
+          showToast('考试时间到，已自动交卷');
+          submitExam();
+        }
+      }, 1000);
+    } else {
+      $('examTimer').classList.add('hidden');
+      $('modeToggle').classList.remove('hidden');
+      $('btnSubmitExam').classList.add('hidden');
+    }
+
+    updateModeButtons();
+    $('chkShuffle').checked = store.shuffle;
+    $('chkAutoNext').checked = store.autoNext;
+    showView('viewQuiz');
+    renderQuestion();
+  }
+
+  function updateTimerText() {
+    const s = Math.max(0, session.examRemain);
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    $('examTimer').textContent = `${mm}:${ss}`;
+  }
+
+  function updateModeButtons() {
+    const btns = $('modeToggle').querySelectorAll('.seg-btn');
+    btns.forEach(b => {
+      const m = b.dataset.mode;
+      const isAct = (m === 'memorize' && session.mode === 'memorize') ||
+                    (m === 'practice' && (session.mode === 'practice' || session.mode === 'examReview'));
+      b.classList.toggle('active', isAct);
+    });
+  }
+
+  function getUserChoice(q) {
+    if (session.mode === 'exam' || session.mode === 'examReview') {
+      return session.examAnswers[q.id] || '';
+    }
+    return store.records[q.id] ? store.records[q.id].choice : '';
+  }
+
+  function renderQuestion() {
+    const q = session.list[session.index];
+    if (!q) return;
+
+    $('quizTitle').textContent = session.title;
+    $('quizCounter').textContent = `${session.index + 1} / ${session.list.length}`;
+    $('qProgressFill').style.width = `${Math.round(((session.index + 1) / session.list.length) * 100)}%`;
+
+    // Badges
+    const badges = [
+      `<span class="badge badge-id">${escHtml(q.chapter)} · Q${q.num}</span>`,
+      `<span class="badge badge-sys">${escHtml(q.system)}</span>`
+    ];
+    if (q.isOrigWrong) badges.push('<span class="badge badge-wrong">❗ 原卷错题/漏题</span>');
+    if (q.isTrap) badges.push('<span class="badge badge-trap">⚠️ 防踩雷</span>');
+    $('qBadges').innerHTML = badges.join('');
+
+    // Fav star
+    const isFav = store.favs.includes(q.id);
+    $('btnFavToggle').textContent = isFav ? '★' : '☆';
+    $('btnFavToggle').classList.toggle('active', isFav);
+
+    // Remove from wrong book button
+    const inWrongBook = store.wrongBook.includes(q.id);
+    $('btnRemoveWrong').classList.toggle('hidden', !(session.isWrongBookView && inWrongBook));
+
+    // Stem
+    $('qStem').textContent = `${session.index + 1}. ${q.stem}`;
+
+    // Answer state
+    const userChoice = getUserChoice(q);
+    const isMemorize = session.mode === 'memorize';
+    const isExamActive = session.mode === 'exam';
+    const showResult = isMemorize || session.mode === 'examReview' || (!isExamActive && !!userChoice);
+
+    // Options
+    const optWrap = $('qOptions');
+    optWrap.innerHTML = '';
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      if (isExamActive) {
+        if (userChoice === opt.label) btn.classList.add('selected');
+      } else if (showResult) {
+        btn.classList.add('locked');
+        if (opt.label === q.answer) btn.classList.add('correct');
+        else if (userChoice === opt.label && opt.label !== q.answer) btn.classList.add('wrong');
+      }
+      btn.innerHTML = `<span class="opt-label">${escHtml(opt.label)}</span><span class="opt-text">${escHtml(opt.text)}</span>`;
+      btn.onclick = () => selectOption(opt.label);
+      optWrap.appendChild(btn);
+    });
+
+    // Trap Banner (only when result shown, to avoid spoiling answer!)
+    if (showResult && q.isTrap && q.trapNote) {
+      $('qTrapBanner').innerHTML = `<strong>⚠️ 防踩雷提醒：</strong>${formatRich(q.trapNote)}`;
+      $('qTrapBanner').classList.remove('hidden');
+    } else {
+      $('qTrapBanner').classList.add('hidden');
+    }
+
+    // Analysis Box
+    if (showResult) {
+      let summaryHtml = `<span>正确答案：<span class="ans-correct">${escHtml(q.answer)}</span></span>`;
+      if (!isMemorize) {
+        if (!userChoice) {
+          summaryHtml += `<span style="color:var(--warning)">未作答</span>`;
+        } else if (userChoice === q.answer) {
+          summaryHtml += `<span class="ans-correct">✓ 回答正确</span>`;
+        } else {
+          summaryHtml += `<span>你的选择：<span class="ans-wrong">${escHtml(userChoice)}（错误）</span></span>`;
+        }
+      }
+      $('qAnsSummary').innerHTML = summaryHtml;
+
+      const anaEl = $('qAnalysisText');
+      if (q.analysis) {
+        anaEl.innerHTML = formatRich(q.analysis);
+        anaEl.classList.remove('hidden');
+      } else {
+        anaEl.innerHTML = '<span style="color:var(--text-muted)">暂无解析。</span>';
+        anaEl.classList.remove('hidden');
+      }
+      $('qAnalysisBox').classList.remove('hidden');
+    } else {
+      $('qAnalysisBox').classList.add('hidden');
+    }
+
+    // Bottom buttons
+    $('btnPrev').disabled = session.index === 0;
+    const isLast = session.index === session.list.length - 1;
+    if (session.mode === 'exam' && isLast) {
+      $('btnNext').textContent = '去交卷';
+    } else {
+      $('btnNext').textContent = isLast ? '已完成' : '下一题 →';
+    }
+    $('btnNext').disabled = isLast && session.mode !== 'exam';
+  }
+
+  function selectOption(label) {
+    const q = session.list[session.index];
+    if (!q) return;
+
+    if (session.mode === 'exam') {
+      session.examAnswers[q.id] = label;
+      renderQuestion();
+      if (session.index < session.list.length - 1) {
+        setTimeout(() => {
+          if (session.mode === 'exam' && session.list[session.index]?.id === q.id) {
+            session.index++;
+            renderQuestion();
+          }
+        }, 220);
+      }
+      return;
+    }
+
+    if (session.mode === 'memorize' || session.mode === 'examReview') return;
+    if (store.records[q.id]) return; // already answered in practice mode
+
+    const isCorrect = label === q.answer;
+    store.records[q.id] = { choice: label, correct: isCorrect };
+    if (!isCorrect && !store.wrongBook.includes(q.id)) {
+      store.wrongBook.push(q.id);
+    }
+    saveStore();
+    renderQuestion();
+
+    if (isCorrect && store.autoNext && session.index < session.list.length - 1) {
+      setTimeout(() => {
+        if (session.mode === 'practice' && session.list[session.index]?.id === q.id) {
+          session.index++;
+          renderQuestion();
+        }
+      }, 420);
+    }
+  }
+
+  function submitExam() {
+    stopTimer();
+    session.examSubmitted = true;
+    const total = session.list.length;
+    let ok = 0, err = 0, skip = 0;
+    session.list.forEach(q => {
+      const ch = session.examAnswers[q.id];
+      if (!ch) { skip++; return; }
+      const isOk = ch === q.answer;
+      if (isOk) ok++;
+      else {
+        err++;
+        if (!store.wrongBook.includes(q.id)) store.wrongBook.push(q.id);
+      }
+      store.records[q.id] = { choice: ch, correct: isOk };
+    });
+    saveStore();
+
+    const score = Math.round((ok / total) * 100);
+    const acc = (ok + err) > 0 ? Math.round((ok / (ok + err)) * 100) : 0;
+    const used = session.examDuration - Math.max(0, session.examRemain);
+    const um = String(Math.floor(used / 60)).padStart(2, '0');
+    const us = String(used % 60).padStart(2, '0');
+
+    $('resSubtitle').textContent = `${session.title}（共 ${total} 题）`;
+    $('resScore').textContent = score;
+    $('resGrade').textContent = score >= 90 ? '🎉 表现非常优秀！' : score >= 75 ? '👍 基础扎实，继续巩固错题！' : score >= 60 ? '💪 已及格，重点刷错题冲高分！' : '📖 建议先用背题模式过一遍高频考点！';
+    $('resTimeUsed').textContent = `用时 ${um}:${us}`;
+    $('resOk').textContent = ok;
+    $('resErr').textContent = err;
+    $('resSkip').textContent = skip;
+    $('resAcc').textContent = `${acc}%`;
+    $('btnReviewExamWrong').disabled = (err + skip) === 0;
+    showView('viewResult');
+  }
+
+  // Answer Sheet
+  function renderSheet() {
+    const grid = $('sheetGrid');
+    grid.innerHTML = '';
+    const f = session.sheetFilter;
+    session.list.forEach((q, idx) => {
+      const ch = getUserChoice(q);
+      let cls = 'sheet-cell';
+      let status = 'unanswered';
+      if (session.mode === 'exam') {
+        if (ch) { cls += ' picked'; status = 'answered'; }
+      } else {
+        if (ch) {
+          if (ch === q.answer) { cls += ' ok'; status = 'correct'; }
+          else { cls += ' err'; status = 'wrong'; }
+        }
+      }
+      if (idx === session.index) cls += ' current';
+
+      if (f === 'unanswered' && ch) return;
+      if (f === 'wrong' && status !== 'wrong') return;
+      if (f === 'correct' && status !== 'correct') return;
+
+      const btn = document.createElement('button');
+      btn.className = cls;
+      btn.textContent = idx + 1;
+      btn.onclick = () => {
+        session.index = idx;
+        renderQuestion();
+        closeModal('modalSheet');
+      };
+      grid.appendChild(btn);
+    });
+    if (!grid.children.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px">该筛选条件下暂无题目</div>';
+    }
+  }
+
+  // Search
+  function runSearch(kw) {
+    const q = kw.trim().toLowerCase();
+    const resEl = $('searchResults');
+    if (!q) {
+      $('searchCount').textContent = '请输入关键词开始检索';
+      resEl.innerHTML = '';
+      return;
+    }
+    const hits = ALL_QS.filter(item =>
+      item.stem.toLowerCase().includes(q) ||
+      item.options.some(o => o.text.toLowerCase().includes(q)) ||
+      item.analysis.toLowerCase().includes(q) ||
+      item.id.toLowerCase().includes(q)
+    );
+    $('searchCount').textContent = `找到 ${hits.length} 道匹配题目${hits.length > 60 ? '（仅显示前 60 条）' : ''}`;
+    resEl.innerHTML = '';
+    hits.slice(0, 60).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'search-item';
+      const ansOpt = item.options.find(o => o.label === item.answer);
+      div.innerHTML = `
+        <div class="q-badges">
+          <span class="badge badge-id">${escHtml(item.chapter)} · Q${item.num}</span>
+          <span class="badge badge-sys">${escHtml(item.system)}</span>
+          ${item.isTrap ? '<span class="badge badge-trap">⚠️ 防踩雷</span>' : ''}
+        </div>
+        <div class="search-stem">${escHtml(item.stem)}</div>
+        <div class="search-ans">答案：${escHtml(item.answer)}. ${escHtml(ansOpt ? ansOpt.text : '')}</div>
+      `;
+      div.onclick = () => {
+        closeModal('modalSearch');
+        startSession(`检索结果：${kw.trim()}`, hits, 'memorize', { startIndex: hits.indexOf(item), forceOrder: true });
+      };
+      resEl.appendChild(div);
+    });
+  }
+
+  // Cheat Sheet
+  function renderCheat(tab) {
+    const cs = DATA.cheatSheet;
+    const wrap = $('cheatContent');
+    if (tab === 'numbers') {
+      wrap.innerHTML = `<table class="cs-table"><thead><tr><th>考点</th><th>核心数值</th></tr></thead><tbody>${
+        cs.numbers.map(r => `<tr><td>${escHtml(r.topic)}</td><td><strong>${escHtml(r.value)}</strong></td></tr>`).join('')
+      }</tbody></table>`;
+    } else if (tab === 'drugs') {
+      wrap.innerHTML = `<table class="cs-table"><thead><tr><th>疾病 / 场景</th><th>首选药物 / 禁用红线</th></tr></thead><tbody>${
+        cs.drugs.map(r => `<tr><td>${escHtml(r.item)}</td><td><strong>${escHtml(r.best)}</strong></td></tr>`).join('')
+      }</tbody></table>`;
+    } else {
+      wrap.innerHTML = `<table class="cs-table"><thead><tr><th>题号</th><th>题干摘要</th><th>防踩雷说明</th></tr></thead><tbody>${
+        cs.traps.map(r => `<tr><td style="white-space:nowrap"><strong>${escHtml(r.id)}</strong></td><td>${escHtml(r.title)}</td><td>${escHtml(r.note)}</td></tr>`).join('')
+      }</tbody></table>`;
+    }
+  }
+
+  function openModal(id) { $(id).classList.remove('hidden'); }
+  function closeModal(id) { $(id).classList.add('hidden'); }
+
+  // Event bindings
+  loadStore();
+  applyTheme(store.theme);
+
+  $('btnTheme').onclick = () => {
+    store.theme = store.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(store.theme);
+    saveStore();
+  };
+
+  $('btnHomeBrand').onclick = renderHome;
+  $('btnBackHome').onclick = () => {
+    if (session.mode === 'exam' && !confirm('模拟考正在进行中，确定退出并返回首页吗？')) return;
+    renderHome();
+  };
+  $('btnResultHome').onclick = renderHome;
+
+  $('btnAllQuiz').onclick = () => startSession('全部题库', ALL_QS, 'practice');
+  $('btnOrigWrong').onclick = () => startSession('原卷错题与漏题专练', ALL_QS.filter(q => q.isOrigWrong), 'practice');
+  $('btnTrapQuiz').onclick = () => startSession('原题库防踩雷专练', ALL_QS.filter(q => q.isTrap), 'practice');
+  $('btnWrongBook').onclick = () => {
+    const list = store.wrongBook.map(id => Q_MAP.get(id)).filter(Boolean);
+    startSession('动态错题本', list, 'practice', { isWrongBookView: true });
+  };
+  $('btnFavBook').onclick = () => {
+    const list = store.favs.map(id => Q_MAP.get(id)).filter(Boolean);
+    startSession('我的收藏夹', list, 'practice');
+  };
+  $('btnExam50').onclick = () => startSession('随机模拟考（50题）', shuffleArr(ALL_QS).slice(0, 50), 'exam', { duration: 45 * 60 });
+  $('btnExam100').onclick = () => startSession('随机模拟考（100题）', shuffleArr(ALL_QS).slice(0, 100), 'exam', { duration: 90 * 60 });
+
+  $('btnResetAll').onclick = () => {
+    if (!confirm('确定要清除全部本地刷题记录、错题本和收藏夹吗？（不会影响题库本身）')) return;
+    store.records = {};
+    store.wrongBook = [];
+    store.favs = [];
+    saveStore();
+    renderHome();
+    showToast('已清除全部学习进度');
+  };
+
+  $('modeToggle').querySelectorAll('.seg-btn').forEach(btn => {
+    btn.onclick = () => {
+      if (session.mode === 'exam') return;
+      session.mode = btn.dataset.mode;
+      updateModeButtons();
+      renderQuestion();
+    };
+  });
+
+  $('btnFavToggle').onclick = () => {
+    const q = session.list[session.index];
+    if (!q) return;
+    const idx = store.favs.indexOf(q.id);
+    if (idx === -1) { store.favs.push(q.id); showToast('已加入收藏'); }
+    else { store.favs.splice(idx, 1); showToast('已取消收藏'); }
+    saveStore();
+    renderQuestion();
+  };
+
+  $('btnRemoveWrong').onclick = () => {
+    const q = session.list[session.index];
+    if (!q) return;
+    store.wrongBook = store.wrongBook.filter(id => id !== q.id);
+    saveStore();
+    showToast('已移出错题本');
+    if (session.isWrongBookView) {
+      session.list.splice(session.index, 1);
+      if (session.list.length === 0) { renderHome(); return; }
+      if (session.index >= session.list.length) session.index = session.list.length - 1;
+    }
+    renderQuestion();
+  };
+
+  $('btnToggleOpts').onclick = () => $('quizSettings').classList.toggle('hidden');
+  $('chkShuffle').onchange = e => {
+    store.shuffle = e.target.checked;
+    saveStore();
+    showToast(store.shuffle ? '下次进入练习将乱序出题' : '下次进入练习将按原顺序出题');
+  };
+  $('chkAutoNext').onchange = e => {
+    store.autoNext = e.target.checked;
+    saveStore();
+  };
+
+  $('btnPrev').onclick = () => {
+    if (session.index > 0) { session.index--; renderQuestion(); }
+  };
+  $('btnNext').onclick = () => {
+    if (session.mode === 'exam' && session.index === session.list.length - 1) {
+      if (confirm('已到最后一题，确定交卷判分吗？')) submitExam();
+      return;
+    }
+    if (session.index < session.list.length - 1) { session.index++; renderQuestion(); }
+  };
+  $('btnSubmitExam').onclick = () => {
+    const unanswered = session.list.filter(q => !session.examAnswers[q.id]).length;
+    const tip = unanswered > 0 ? `还有 ${unanswered} 题未作答，` : '';
+    if (confirm(`${tip}确定现在交卷判分吗？`)) submitExam();
+  };
+
+  $('btnReviewExamWrong').onclick = () => {
+    const wrongs = session.list.filter(q => session.examAnswers[q.id] !== q.answer);
+    startSession('模拟考错题回顾', wrongs, 'examReview', { examAnswers: session.examAnswers, forceOrder: true });
+  };
+  $('btnReviewExamAll').onclick = () => {
+    startSession('模拟考整卷回顾', session.list, 'examReview', { examAnswers: session.examAnswers, forceOrder: true });
+  };
+
+  // Modals
+  $('btnOpenSheet').onclick = () => { renderSheet(); openModal('modalSheet'); };
+  $('sheetFilters').querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      $('sheetFilters').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      session.sheetFilter = btn.dataset.filter;
+      renderSheet();
+    };
+  });
+
+  $('btnOpenSearch').onclick = () => { openModal('modalSearch'); setTimeout(() => $('searchInput').focus(), 60); };
+  $('searchInput').oninput = e => runSearch(e.target.value);
+
+  $('btnOpenCheat').onclick = () => { renderCheat('numbers'); openModal('modalCheat'); };
+  $('cheatTabs').querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      $('cheatTabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCheat(btn.dataset.tab);
+    };
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.onclick = () => closeModal(btn.dataset.close);
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.onclick = e => { if (e.target === bd) bd.classList.add('hidden'); };
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'Escape') {
+      ['modalSheet', 'modalSearch', 'modalCheat'].forEach(closeModal);
+      return;
+    }
+    if ($('viewQuiz').classList.contains('hidden')) return;
+    if (!$('modalSheet').classList.contains('hidden') || !$('modalSearch').classList.contains('hidden') || !$('modalCheat').classList.contains('hidden')) return;
+
+    const k = e.key.toUpperCase();
+    const numMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E' };
+    if (['A', 'B', 'C', 'D', 'E'].includes(k)) selectOption(k);
+    else if (numMap[k]) selectOption(numMap[k]);
+    else if (e.key === 'ArrowLeft') $('btnPrev').click();
+    else if (e.key === 'ArrowRight') $('btnNext').click();
+  });
+
+  // Init
+  renderHome();
+})();
+</script>
+</body>
+</html>
