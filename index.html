@@ -233,8 +233,14 @@
     /* Mode Cards */
     .quick-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 12px;
+    }
+    .quick-grid > .mode-card {
+      grid-column: span 2;
+    }
+    .quick-grid > .mode-card.wide {
+      grid-column: span 3;
     }
     .mode-card {
       background: var(--surface);
@@ -903,6 +909,7 @@
     @media (max-width: 768px) {
       .stats-grid, .result-grid { grid-template-columns: repeat(2, 1fr); }
       .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick-grid > .mode-card, .quick-grid > .mode-card.wide { grid-column: auto; }
       .ch-grid { grid-template-columns: 1fr; }
       .sys-grid { grid-template-columns: repeat(2, 1fr); }
       .btn-label { display: none; }
@@ -971,9 +978,9 @@
       </div>
     </div>
 
-    <div class="sec-title"><span>🎯 快捷训练入口</span><small>推荐先攻克 98 道错题与 13 道防踩雷题</small></div>
+    <div class="sec-title"><span>🎯 快捷训练入口</span><small>支持刷题/背题一键切换、动态错题本与随机模拟考</small></div>
     <div class="quick-grid">
-      <button class="mode-card" id="btnAllQuiz">
+      <button class="mode-card wide" id="btnAllQuiz">
         <div class="mc-head">
           <span class="mode-icon blue">📚</span>
           <span class="mode-badge" id="badgeAll">741 题</span>
@@ -982,14 +989,18 @@
         <div class="mode-desc">完整涵盖 11.1–11.4 全部单选题，每题均配专业解析</div>
       </button>
 
-      <button class="mode-card" id="btnOrigWrong">
+      <div class="mode-card wide" style="cursor:default">
         <div class="mc-head">
-          <span class="mode-icon red">❗</span>
-          <span class="mode-badge" id="badgeOrigWrong">98 题</span>
+          <span class="mode-icon purple">⏱️</span>
+          <span class="mode-badge">模拟考</span>
         </div>
-        <div class="mode-title">原卷错题与漏题专练</div>
-        <div class="mode-desc">每题均配备精析，精准补齐个人薄弱点</div>
-      </button>
+        <div class="mode-title">随机组卷模拟考试</div>
+        <div class="mode-desc">倒计时答题，交卷统一判分并回顾错题解析</div>
+        <div class="exam-btns">
+          <button class="pill-btn" id="btnExam50">50题 / 45分</button>
+          <button class="pill-btn" id="btnExam100">100题 / 90分</button>
+        </div>
+      </div>
 
       <button class="mode-card" id="btnTrapQuiz">
         <div class="mc-head">
@@ -1017,19 +1028,6 @@
         <div class="mode-title">我的收藏夹</div>
         <div class="mode-desc">集中复习标记星标的易混高频题</div>
       </button>
-
-      <div class="mode-card" style="cursor:default">
-        <div class="mc-head">
-          <span class="mode-icon purple">⏱️</span>
-          <span class="mode-badge">模拟考</span>
-        </div>
-        <div class="mode-title">随机组卷模拟考试</div>
-        <div class="mode-desc">倒计时答题，交卷统一判分并回顾错题解析</div>
-        <div class="exam-btns">
-          <button class="pill-btn" id="btnExam50">50题 / 45分</button>
-          <button class="pill-btn" id="btnExam100">100题 / 90分</button>
-        </div>
-      </div>
     </div>
 
     <div class="sec-title"><span>📖 按章节刷题</span><small>与原课程小节 1:1 对应</small></div>
@@ -1295,7 +1293,6 @@
     $('statFav').textContent = store.favs.length;
 
     $('badgeAll').textContent = `${total} 题`;
-    $('badgeOrigWrong').textContent = `${DATA.meta.wrongCount} 题`;
     $('badgeTrap').textContent = `${DATA.meta.trapCount} 题`;
     $('badgeWrongBook').textContent = `${store.wrongBook.length} 题`;
     $('badgeFavBook').textContent = `${store.favs.length} 题`;
@@ -1426,7 +1423,6 @@
       `<span class="badge badge-id">${escHtml(q.chapter)} · Q${q.num}</span>`,
       `<span class="badge badge-sys">${escHtml(q.system)}</span>`
     ];
-    if (q.isOrigWrong) badges.push('<span class="badge badge-wrong">❗ 原卷错题/漏题</span>');
     if (q.isTrap) badges.push('<span class="badge badge-trap">⚠️ 防踩雷</span>');
     $('qBadges').innerHTML = badges.join('');
 
@@ -1718,7 +1714,6 @@
   $('btnResultHome').onclick = renderHome;
 
   $('btnAllQuiz').onclick = () => startSession('全部题库', ALL_QS, 'practice');
-  $('btnOrigWrong').onclick = () => startSession('原卷错题与漏题专练', ALL_QS.filter(q => q.isOrigWrong), 'practice');
   $('btnTrapQuiz').onclick = () => startSession('原题库防踩雷专练', ALL_QS.filter(q => q.isTrap), 'practice');
   $('btnWrongBook').onclick = () => {
     const list = store.wrongBook.map(id => Q_MAP.get(id)).filter(Boolean);
