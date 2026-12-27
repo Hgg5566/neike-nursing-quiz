@@ -149,6 +149,20 @@
       border-color: var(--primary);
       color: var(--primary);
     }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
     .btn-label { display: inline; }
 
     /* Container */
@@ -376,6 +390,131 @@
     }
     .danger-link:hover { background: var(--danger-soft); }
 
+    /* Scoped Banner & Filter */
+    .scoped-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .scoped-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scoped-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select:hover, .filter-select:focus { border-color: var(--primary); color: var(--primary); }
+
+    /* Wrong Book View */
+    .subset-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+    }
+    .subset-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .subset-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .subset-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .subset-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .subset-stem {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .subset-exp {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-state .empty-icon { font-size: 38px; margin-bottom: 8px; }
+    .empty-state h3 { font-size: 16px; color: var(--text); margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; margin-bottom: 16px; }
+
+    .btn-sm {
+      padding: 5px 11px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+      color: var(--danger);
+    }
+    .btn-danger-soft:hover:not(:disabled) {
+      border-color: var(--danger);
+      color: var(--danger);
+      filter: brightness(0.98);
+    }
+
     /* Quiz View */
     .quiz-subbar {
       background: var(--surface);
@@ -468,6 +607,12 @@
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
+    .q-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .q-badges {
       display: flex;
       align-items: center;
@@ -483,6 +628,7 @@
     .badge-id { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); }
     .badge-sys { background: var(--primary-soft); color: var(--primary); }
     .badge-wrong { background: var(--danger-soft); color: var(--danger); }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
     .badge-trap { background: var(--warning-soft); color: var(--warning); }
 
     .q-stem {
@@ -936,6 +1082,7 @@
       </div>
     </button>
     <div class="nav-actions">
+      <button class="icon-btn" id="btnOpenWrongBook" title="错题本与错题重做">📕 <span class="btn-label">错题本</span><span class="nav-badge hidden" id="navWrongBadge">0</span></button>
       <button class="icon-btn" id="btnOpenSearch" title="全库搜题">🔍 <span class="btn-label">搜题</span></button>
       <button class="icon-btn" id="btnOpenCheat" title="考前速查">📋 <span class="btn-label">速查</span></button>
       <button class="icon-btn" id="btnTheme" title="切换浅色/深色主题">🌙</button>
@@ -996,9 +1143,10 @@
         </div>
         <div class="mode-title">随机组卷模拟考试</div>
         <div class="mode-desc">倒计时答题，交卷统一判分并回顾错题解析</div>
-        <div class="exam-btns">
+        <div class="exam-btns" style="flex-wrap:wrap">
           <button class="pill-btn" id="btnExam50">50题 / 45分</button>
           <button class="pill-btn" id="btnExam100">100题 / 90分</button>
+          <button class="pill-btn" id="btnExamUnseenWrong">仅未做与错题</button>
         </div>
       </div>
 
@@ -1042,8 +1190,33 @@
     </div>
   </section>
 
+  <!-- WRONG BOOK VIEW -->
+  <section id="viewWrongBook" class="hidden">
+    <div class="quiz-subbar">
+      <div class="quiz-info-left">
+        <button class="icon-btn" id="btnWrongBackHome">← 返回首页</button>
+        <span class="quiz-title">📕 错题本与错题重做</span>
+      </div>
+      <div class="quiz-tools">
+        <button class="btn btn-sm" id="btnClearWrongBook" style="color:var(--danger)">清空错题本</button>
+      </div>
+    </div>
+    <div id="wrongBookContainer"></div>
+  </section>
+
   <!-- QUIZ VIEW -->
   <section id="viewQuiz" class="hidden">
+    <div class="scoped-banner hidden" id="scopedBanner">
+      <div class="scoped-banner-left">
+        <span>🎯</span>
+        <span id="scopedBannerText">专项模式：错题本专攻</span>
+      </div>
+      <div class="scoped-actions">
+        <button class="btn btn-sm" id="btnClearScopeRecords" title="清空当前专项列表内题目的已答记录，方便整组重刷">清空本组作答</button>
+        <button class="btn btn-sm btn-primary" id="btnExitScope">返回常规筛选</button>
+      </div>
+    </div>
+
     <div class="quiz-subbar">
       <div class="quiz-info-left">
         <button class="icon-btn" id="btnBackHome">← 返回</button>
@@ -1052,6 +1225,11 @@
         <span class="timer-pill hidden" id="examTimer">45:00</span>
       </div>
       <div class="quiz-tools">
+        <select class="filter-select" id="filterStatus" title="按作答状态筛选">
+          <option value="all">状态：全部题目</option>
+          <option value="unseen">状态：未做题目</option>
+          <option value="wrong">状态：做错/错题本</option>
+        </select>
         <div class="seg-toggle" id="modeToggle">
           <button class="seg-btn active" data-mode="practice">刷题</button>
           <button class="seg-btn" data-mode="memorize">背题</button>
@@ -1072,7 +1250,10 @@
     <article class="q-card">
       <div class="q-meta">
         <div class="q-badges" id="qBadges"></div>
-        <button class="icon-btn hidden" id="btnRemoveWrong" style="color:var(--success);border-color:var(--success)">✓ 移出错题本</button>
+        <div class="q-meta-right">
+          <button class="btn btn-sm hidden" id="btnRetryQ" title="清空本题作答重新练习（保留曾错次数）">↻ 重做</button>
+          <button class="btn btn-sm hidden" id="btnRemoveWrong" style="color:var(--success);border-color:var(--success)">✓ 移出错题本</button>
+        </div>
       </div>
       <div class="q-stem" id="qStem"></div>
       <div class="options-list" id="qOptions"></div>
@@ -1107,7 +1288,8 @@
         <div class="stat-box"><div class="stat-label">正确率</div><div class="stat-val blue" id="resAcc">0%</div></div>
       </div>
       <div class="result-actions">
-        <button class="btn btn-danger" id="btnReviewExamWrong">查看错题解析</button>
+        <button class="btn btn-danger-soft" id="btnPracticeExamWrong">专攻错题 (0)</button>
+        <button class="btn" id="btnReviewExamWrong">仅看错题回顾</button>
         <button class="btn btn-primary" id="btnReviewExamAll">回顾整份试卷</button>
         <button class="btn" id="btnResultHome">返回首页</button>
       </div>
@@ -1189,6 +1371,7 @@
     theme: 'light',
     records: {},     // id -> { choice, correct }
     wrongBook: [],   // array of question ids
+    wrongCounts: {}, // id -> historical wrong count
     favs: [],        // array of question ids
     autoNext: false,
     shuffle: false
@@ -1203,6 +1386,13 @@
         if (!Array.isArray(store.wrongBook)) store.wrongBook = [];
         if (!Array.isArray(store.favs)) store.favs = [];
         if (!store.records || typeof store.records !== 'object') store.records = {};
+        if (!store.wrongCounts || typeof store.wrongCounts !== 'object') store.wrongCounts = {};
+        // Backward compatibility: ensure existing wrongBook entries have a count >= 1
+        store.wrongBook.forEach(id => {
+          if (!store.wrongCounts[id] || store.wrongCounts[id] < 1) {
+            store.wrongCounts[id] = 1;
+          }
+        });
       }
     } catch (e) {}
   }
@@ -1213,9 +1403,14 @@
   // Active session state
   let session = {
     title: '',
+    baseList: [],
     list: [],
     index: 0,
     mode: 'practice', // 'practice' | 'memorize' | 'exam' | 'examReview'
+    scopeType: '',    // '' | 'wrongBook' | 'examWrong'
+    scopeLabel: '',
+    scopeBackTo: 'home',
+    filterStatus: 'all',
     isWrongBookView: false,
     examAnswers: {},
     examSubmitted: false,
@@ -1224,6 +1419,7 @@
     timerId: null,
     sheetFilter: 'all'
   };
+  let expandedWrongIds = new Set();
 
   const $ = id => document.getElementById(id);
 
@@ -1268,9 +1464,139 @@
     return a;
   }
 
+  function updateNavWrongBadge() {
+    const cnt = store.wrongBook.filter(id => Q_MAP.has(id)).length;
+    const el = $('navWrongBadge');
+    el.textContent = cnt;
+    el.classList.toggle('hidden', cnt === 0);
+  }
+
   function showView(viewId) {
-    ['viewHome', 'viewQuiz', 'viewResult'].forEach(v => $(v).classList.toggle('hidden', v !== viewId));
+    ['viewHome', 'viewWrongBook', 'viewQuiz', 'viewResult'].forEach(v => $(v).classList.toggle('hidden', v !== viewId));
+    updateNavWrongBadge();
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function buildAnalysisBlocksHtml(q) {
+    const parts = [];
+    if (q.officialAnalysis) {
+      parts.push(
+        `<div class="analysis-card official">` +
+          `<div class="analysis-card-head">📘 官方解析</div>` +
+          `<div class="analysis-text">${formatRich(q.officialAnalysis)}</div>` +
+        `</div>`
+      );
+    }
+    if (q.aiAnalysis) {
+      parts.push(
+        `<div class="analysis-card ai">` +
+          `<div class="analysis-card-head">✨ AI 解析</div>` +
+          `<div class="analysis-text">${formatRich(q.aiAnalysis)}</div>` +
+        `</div>`
+      );
+    }
+    if (!parts.length) {
+      parts.push(`<div class="analysis-text" style="color:var(--text-muted)">暂无解析。</div>`);
+    }
+    return parts.join('');
+  }
+
+  // Render Wrong Book Management View
+  function renderWrongBook() {
+    stopTimer();
+    const wrap = $('wrongBookContainer');
+    const ids = store.wrongBook.filter(id => Q_MAP.has(id));
+    if (ids.length === 0) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🎉</div>
+          <h3>错题本目前是空的</h3>
+          <p>在刷题练习或模拟考试中答错的题目会自动收录到这里，方便集中重做巩固。</p>
+          <button class="btn btn-primary" id="btnEmptyGoHome">去刷题练习</button>
+        </div>
+      `;
+      $('btnEmptyGoHome').onclick = renderHome;
+      showView('viewWrongBook');
+      return;
+    }
+
+    const list = ids.map(id => Q_MAP.get(id));
+    let html = `
+      <div class="subset-header">
+        <span>共记录 <strong>${list.length}</strong> 道历史错题</span>
+        <div class="subset-header-actions">
+          <button class="btn btn-sm btn-primary" id="btnLaunchWrongScope">开始专攻错题</button>
+        </div>
+      </div>
+    `;
+
+    wrap.innerHTML = html;
+    $('btnLaunchWrongScope').onclick = () => {
+      startSession('错题本专攻', list, 'practice', {
+        isWrongBookView: true,
+        scopeType: 'wrongBook',
+        scopeLabel: `专项模式：错题本专攻（${list.length} 题）`,
+        scopeBackTo: 'wrongBook',
+        forceOrder: true
+      });
+    };
+
+    list.forEach(q => {
+      const cnt = store.wrongCounts[q.id] || 1;
+      const rec = store.records[q.id];
+      const redoneOk = rec && rec.correct;
+      const isExp = expandedWrongIds.has(q.id);
+      const card = document.createElement('article');
+      card.className = 'subset-card';
+      card.innerHTML = `
+        <div class="subset-card-top">
+          <div class="q-badges">
+            <span class="badge badge-id">${escHtml(q.chapter)} · Q${q.num}</span>
+            <span class="badge badge-sys">${escHtml(q.system)}</span>
+            <span class="badge badge-wrong">错 ${cnt} 次</span>
+            ${redoneOk ? '<span class="badge badge-ok">已重做正确</span>' : ''}
+            ${q.isTrap ? '<span class="badge badge-trap">⚠️ 防踩雷</span>' : ''}
+          </div>
+          <div class="subset-actions">
+            <button class="btn btn-sm" data-jump-q="${escHtml(q.id)}">去练习</button>
+            <button class="btn btn-sm" data-expand-q="${escHtml(q.id)}" style="color:var(--primary)">${isExp ? '收起解析' : '展开解析'}</button>
+            <button class="btn btn-sm" data-remove-q="${escHtml(q.id)}" style="color:var(--text-muted)">移出</button>
+          </div>
+        </div>
+        <div class="subset-stem">${escHtml(q.stem)}</div>
+        ${isExp ? `
+          <div class="subset-exp">
+            <div class="ans-row"><div class="ans-summary"><span>正确答案：<span class="ans-correct">${escHtml(q.answer)}</span></span>${rec && !rec.correct ? `<span>上次选择：<span class="ans-wrong">${escHtml(rec.choice)}</span></span>` : ''}</div></div>
+            ${q.isTrap && q.trapNote ? `<div class="trap-banner" style="margin-top:6px;margin-bottom:8px"><strong>⚠️ 防踩雷提醒：</strong>${formatRich(q.trapNote)}</div>` : ''}
+            <div class="analysis-blocks">${buildAnalysisBlocksHtml(q)}</div>
+          </div>
+        ` : ''}
+      `;
+      card.querySelector('[data-jump-q]').onclick = () => {
+        const chQs = ALL_QS.filter(item => item.chapter === q.chapter);
+        const idx = chQs.findIndex(item => item.id === q.id);
+        const chInfo = DATA.meta.chapters.find(c => c.id === q.chapter);
+        startSession(`${q.chapter} ${chInfo ? chInfo.name : ''}`, chQs, 'practice', {
+          startIndex: Math.max(0, idx),
+          forceOrder: true
+        });
+      };
+      card.querySelector('[data-expand-q]').onclick = () => {
+        if (expandedWrongIds.has(q.id)) expandedWrongIds.delete(q.id);
+        else expandedWrongIds.add(q.id);
+        renderWrongBook();
+      };
+      card.querySelector('[data-remove-q]').onclick = () => {
+        store.wrongBook = store.wrongBook.filter(id => id !== q.id);
+        expandedWrongIds.delete(q.id);
+        saveStore();
+        showToast('已移出错题本');
+        renderWrongBook();
+      };
+      wrap.appendChild(card);
+    });
+
+    showView('viewWrongBook');
   }
 
   // Render Home Dashboard
@@ -1345,11 +1671,17 @@
     }
     stopTimer();
     const shouldShuffle = mode === 'exam' || (opts.forceOrder ? false : store.shuffle);
+    const orderedBase = shouldShuffle ? shuffleArr(rawList) : rawList.slice();
     session = {
       title,
-      list: shouldShuffle ? shuffleArr(rawList) : rawList.slice(),
+      baseList: orderedBase,
+      list: orderedBase.slice(),
       index: opts.startIndex || 0,
       mode,
+      scopeType: opts.scopeType || '',
+      scopeLabel: opts.scopeLabel || '',
+      scopeBackTo: opts.scopeBackTo || 'home',
+      filterStatus: 'all',
       isWrongBookView: !!opts.isWrongBookView,
       examAnswers: opts.examAnswers || {},
       examSubmitted: mode === 'examReview',
@@ -1358,6 +1690,15 @@
       timerId: null,
       sheetFilter: 'all'
     };
+
+    const isScoped = !!session.scopeType;
+    $('scopedBanner').classList.toggle('hidden', !isScoped);
+    if (isScoped) {
+      $('scopedBannerText').textContent = session.scopeLabel || `专项模式：${title}（${session.list.length} 题）`;
+      $('btnExitScope').textContent = session.scopeBackTo === 'wrongBook' ? '返回错题本' : '返回常规筛选';
+    }
+    $('filterStatus').value = 'all';
+    $('filterStatus').classList.toggle('hidden', isScoped || mode === 'exam' || mode === 'examReview');
 
     if (mode === 'exam') {
       $('examTimer').classList.remove('hidden');
@@ -1383,6 +1724,26 @@
     $('chkShuffle').checked = store.shuffle;
     $('chkAutoNext').checked = store.autoNext;
     showView('viewQuiz');
+    renderQuestion();
+  }
+
+  function applyStatusFilter(status) {
+    let filtered = session.baseList;
+    if (status === 'unseen') {
+      filtered = session.baseList.filter(q => !store.records[q.id]);
+    } else if (status === 'wrong') {
+      filtered = session.baseList.filter(q =>
+        store.wrongBook.includes(q.id) || (store.records[q.id] && !store.records[q.id].correct)
+      );
+    }
+    if (filtered.length === 0) {
+      showToast(status === 'unseen' ? '当前范围已全部做完' : '当前范围暂无错题');
+      $('filterStatus').value = session.filterStatus;
+      return;
+    }
+    session.filterStatus = status;
+    session.list = filtered;
+    session.index = 0;
     renderQuestion();
   }
 
@@ -1419,10 +1780,12 @@
     $('qProgressFill').style.width = `${Math.round(((session.index + 1) / session.list.length) * 100)}%`;
 
     // Badges
+    const wrongCnt = store.wrongCounts[q.id] || 0;
     const badges = [
       `<span class="badge badge-id">${escHtml(q.chapter)} · Q${q.num}</span>`,
       `<span class="badge badge-sys">${escHtml(q.system)}</span>`
     ];
+    if (wrongCnt > 0) badges.push(`<span class="badge badge-wrong">曾错 ${wrongCnt} 次</span>`);
     if (q.isTrap) badges.push('<span class="badge badge-trap">⚠️ 防踩雷</span>');
     $('qBadges').innerHTML = badges.join('');
 
@@ -1431,9 +1794,12 @@
     $('btnFavToggle').textContent = isFav ? '★' : '☆';
     $('btnFavToggle').classList.toggle('active', isFav);
 
-    // Remove from wrong book button
+    // Retry button & Remove from wrong book button
     const inWrongBook = store.wrongBook.includes(q.id);
-    $('btnRemoveWrong').classList.toggle('hidden', !(session.isWrongBookView && inWrongBook));
+    const hasPracticeRecord = !!store.records[q.id];
+    const showRetry = session.mode === 'practice' && hasPracticeRecord;
+    $('btnRetryQ').classList.toggle('hidden', !showRetry);
+    $('btnRemoveWrong').classList.toggle('hidden', !((session.isWrongBookView || session.scopeType === 'wrongBook') && inWrongBook));
 
     // Stem
     $('qStem').textContent = `${session.index + 1}. ${q.stem}`;
@@ -1485,27 +1851,7 @@
       $('qAnsSummary').innerHTML = summaryHtml;
 
       const blocksEl = $('qAnalysisBlocks');
-      const parts = [];
-      if (q.officialAnalysis) {
-        parts.push(
-          `<div class="analysis-card official">` +
-            `<div class="analysis-card-head">📘 官方解析</div>` +
-            `<div class="analysis-text">${formatRich(q.officialAnalysis)}</div>` +
-          `</div>`
-        );
-      }
-      if (q.aiAnalysis) {
-        parts.push(
-          `<div class="analysis-card ai">` +
-            `<div class="analysis-card-head">✨ AI 解析</div>` +
-            `<div class="analysis-text">${formatRich(q.aiAnalysis)}</div>` +
-          `</div>`
-        );
-      }
-      if (!parts.length) {
-        parts.push(`<div class="analysis-text" style="color:var(--text-muted)">暂无解析。</div>`);
-      }
-      blocksEl.innerHTML = parts.join('');
+      blocksEl.innerHTML = buildAnalysisBlocksHtml(q);
       $('qAnalysisBox').classList.remove('hidden');
     } else {
       $('qAnalysisBox').classList.add('hidden');
@@ -1545,10 +1891,12 @@
 
     const isCorrect = label === q.answer;
     store.records[q.id] = { choice: label, correct: isCorrect };
-    if (!isCorrect && !store.wrongBook.includes(q.id)) {
-      store.wrongBook.push(q.id);
+    if (!isCorrect) {
+      if (!store.wrongBook.includes(q.id)) store.wrongBook.push(q.id);
+      store.wrongCounts[q.id] = (store.wrongCounts[q.id] || 0) + 1;
     }
     saveStore();
+    updateNavWrongBadge();
     renderQuestion();
 
     if (isCorrect && store.autoNext && session.index < session.list.length - 1) {
@@ -1574,16 +1922,19 @@
       else {
         err++;
         if (!store.wrongBook.includes(q.id)) store.wrongBook.push(q.id);
+        store.wrongCounts[q.id] = (store.wrongCounts[q.id] || 0) + 1;
       }
       store.records[q.id] = { choice: ch, correct: isOk };
     });
     saveStore();
+    updateNavWrongBadge();
 
     const score = Math.round((ok / total) * 100);
     const acc = (ok + err) > 0 ? Math.round((ok / (ok + err)) * 100) : 0;
     const used = session.examDuration - Math.max(0, session.examRemain);
     const um = String(Math.floor(used / 60)).padStart(2, '0');
     const us = String(used % 60).padStart(2, '0');
+    const wrongOrSkip = err + skip;
 
     $('resSubtitle').textContent = `${session.title}（共 ${total} 题）`;
     $('resScore').textContent = score;
@@ -1593,7 +1944,9 @@
     $('resErr').textContent = err;
     $('resSkip').textContent = skip;
     $('resAcc').textContent = `${acc}%`;
-    $('btnReviewExamWrong').disabled = (err + skip) === 0;
+    $('btnPracticeExamWrong').textContent = `专攻错题 (${wrongOrSkip})`;
+    $('btnPracticeExamWrong').disabled = wrongOrSkip === 0;
+    $('btnReviewExamWrong').disabled = wrongOrSkip === 0;
     showView('viewResult');
   }
 
@@ -1706,31 +2059,63 @@
     saveStore();
   };
 
+  $('btnOpenWrongBook').onclick = renderWrongBook;
+  $('btnWrongBackHome').onclick = renderHome;
+  $('btnClearWrongBook').onclick = () => {
+    if (!store.wrongBook.length) { showToast('错题本已经是空的'); return; }
+    if (!confirm('确定清空错题本列表吗？（全局已做进度与曾错次数统计将保留）')) return;
+    store.wrongBook = [];
+    expandedWrongIds.clear();
+    saveStore();
+    renderWrongBook();
+    showToast('已清空错题本');
+  };
+
   $('btnHomeBrand').onclick = renderHome;
   $('btnBackHome').onclick = () => {
     if (session.mode === 'exam' && !confirm('模拟考正在进行中，确定退出并返回首页吗？')) return;
-    renderHome();
+    if (session.scopeBackTo === 'wrongBook') renderWrongBook();
+    else renderHome();
   };
+  $('btnExitScope').onclick = () => {
+    if (session.scopeBackTo === 'wrongBook') renderWrongBook();
+    else startSession('全部题库', ALL_QS, 'practice', { forceOrder: false });
+  };
+  $('btnClearScopeRecords').onclick = () => {
+    if (!session.list.length) return;
+    if (!confirm(`确定清空当前专项 ${session.list.length} 道题的作答记录以便整组重做吗？（曾错次数与错题本将保留）`)) return;
+    session.list.forEach(q => { delete store.records[q.id]; });
+    session.index = 0;
+    saveStore();
+    renderQuestion();
+    showToast('已清空本组作答，可重新刷题');
+  };
+  $('filterStatus').onchange = e => applyStatusFilter(e.target.value);
   $('btnResultHome').onclick = renderHome;
 
   $('btnAllQuiz').onclick = () => startSession('全部题库', ALL_QS, 'practice');
   $('btnTrapQuiz').onclick = () => startSession('原题库防踩雷专练', ALL_QS.filter(q => q.isTrap), 'practice');
-  $('btnWrongBook').onclick = () => {
-    const list = store.wrongBook.map(id => Q_MAP.get(id)).filter(Boolean);
-    startSession('动态错题本', list, 'practice', { isWrongBookView: true });
-  };
+  $('btnWrongBook').onclick = renderWrongBook;
   $('btnFavBook').onclick = () => {
     const list = store.favs.map(id => Q_MAP.get(id)).filter(Boolean);
     startSession('我的收藏夹', list, 'practice');
   };
   $('btnExam50').onclick = () => startSession('随机模拟考（50题）', shuffleArr(ALL_QS).slice(0, 50), 'exam', { duration: 45 * 60 });
   $('btnExam100').onclick = () => startSession('随机模拟考（100题）', shuffleArr(ALL_QS).slice(0, 100), 'exam', { duration: 90 * 60 });
+  $('btnExamUnseenWrong').onclick = () => {
+    const pool = ALL_QS.filter(q => !store.records[q.id] || store.wrongBook.includes(q.id));
+    if (!pool.length) { showToast('太棒了！目前没有未做题或错题'); return; }
+    const picked = shuffleArr(pool).slice(0, 50);
+    startSession(`未做与错题模拟考（${picked.length}题）`, picked, 'exam', { duration: Math.max(10, Math.round(picked.length * 0.9)) * 60 });
+  };
 
   $('btnResetAll').onclick = () => {
-    if (!confirm('确定要清除全部本地刷题记录、错题本和收藏夹吗？（不会影响题库本身）')) return;
+    if (!confirm('确定要清除全部本地刷题记录、错题本、曾错次数和收藏夹吗？（不会影响题库本身）')) return;
     store.records = {};
     store.wrongBook = [];
+    store.wrongCounts = {};
     store.favs = [];
+    expandedWrongIds.clear();
     saveStore();
     renderHome();
     showToast('已清除全部学习进度');
@@ -1755,15 +2140,29 @@
     renderQuestion();
   };
 
+  $('btnRetryQ').onclick = () => {
+    const q = session.list[session.index];
+    if (!q || !store.records[q.id]) return;
+    delete store.records[q.id];
+    saveStore();
+    updateNavWrongBadge();
+    renderQuestion();
+    showToast('已重置本题，可重新作答');
+  };
+
   $('btnRemoveWrong').onclick = () => {
     const q = session.list[session.index];
     if (!q) return;
     store.wrongBook = store.wrongBook.filter(id => id !== q.id);
+    expandedWrongIds.delete(q.id);
     saveStore();
+    updateNavWrongBadge();
     showToast('已移出错题本');
-    if (session.isWrongBookView) {
+    if (session.isWrongBookView || session.scopeType === 'wrongBook') {
       session.list.splice(session.index, 1);
-      if (session.list.length === 0) { renderHome(); return; }
+      session.baseList = session.list.slice();
+      if (session.list.length === 0) { renderWrongBook(); return; }
+      $('scopedBannerText').textContent = `专项模式：错题本专攻（${session.list.length} 题）`;
       if (session.index >= session.list.length) session.index = session.list.length - 1;
     }
     renderQuestion();
@@ -1796,6 +2195,16 @@
     if (confirm(`${tip}确定现在交卷判分吗？`)) submitExam();
   };
 
+  $('btnPracticeExamWrong').onclick = () => {
+    const wrongs = session.list.filter(q => session.examAnswers[q.id] !== q.answer);
+    if (!wrongs.length) return;
+    startSession('本次模拟测验错题', wrongs, 'practice', {
+      scopeType: 'examWrong',
+      scopeLabel: `专项模式：本次模拟测验错题（${wrongs.length} 题）`,
+      scopeBackTo: 'home',
+      forceOrder: true
+    });
+  };
   $('btnReviewExamWrong').onclick = () => {
     const wrongs = session.list.filter(q => session.examAnswers[q.id] !== q.answer);
     startSession('模拟考错题回顾', wrongs, 'examReview', { examAnswers: session.examAnswers, forceOrder: true });
