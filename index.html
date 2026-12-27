@@ -783,10 +783,50 @@
     .analysis-text {
       font-size: 14px;
       color: var(--text-secondary);
-      line-height: 1.7;
-      white-space: pre-wrap;
+      line-height: 1.72;
+      white-space: normal;
     }
-    .analysis-text strong { color: var(--text); }
+    .analysis-text strong { color: var(--text); font-weight: 700; }
+    .ana-p {
+      margin: 0 0 8px;
+    }
+    .ana-p:last-child { margin-bottom: 0; }
+    .ana-quote {
+      margin: 10px 0 12px;
+      padding: 10px 13px;
+      border-left: 3.5px solid var(--warning);
+      background: var(--warning-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .ana-quote.trap {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .ana-heading {
+      margin: 12px 0 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .ana-list {
+      margin: 0 0 8px;
+      padding-left: 19px;
+      list-style: disc;
+    }
+    .ana-list li {
+      margin: 4px 0;
+      line-height: 1.65;
+    }
+    .ana-list li::marker {
+      color: var(--primary);
+    }
+    .analysis-card.ai .ana-list li::marker {
+      color: var(--success);
+    }
 
     .q-bottom-bar {
       margin-top: 16px;
@@ -1429,9 +1469,48 @@
     }[s]));
   }
 
+  function formatInline(escaped) {
+    return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+
   function formatRich(str) {
-    // Escape HTML first, then render markdown **bold** safely
-    return escHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    if (!str) return '';
+    const lines = escHtml(String(str)).replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    let inList = false;
+    const closeList = () => {
+      if (inList) { out.push('</ul>'); inList = false; }
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        closeList();
+        continue;
+      }
+      if (line.startsWith('&gt;')) {
+        closeList();
+        const body = line.replace(/^&gt;\s*/, '');
+        const isTrapQuote = /考场防踩雷|防踩雷|原题库误判|录错/.test(body);
+        out.push(`<div class="ana-quote${isTrapQuote ? ' trap' : ''}">${formatInline(body)}</div>`);
+        continue;
+      }
+      const listMatch = line.match(/^(?:[-•*])\s+(.+)$/);
+      if (listMatch) {
+        if (!inList) { out.push('<ul class="ana-list">'); inList = true; }
+        out.push(`<li>${formatInline(listMatch[1])}</li>`);
+        continue;
+      }
+      if (/^(?:\*\*)?\d+[.、]\s*为什么/.test(line) || /^\*\*\d+[.、].+\*\*$/.test(line)) {
+        closeList();
+        out.push(`<div class="ana-heading">${formatInline(line)}</div>`);
+        continue;
+      }
+      closeList();
+      out.push(`<p class="ana-p">${formatInline(line)}</p>`);
+    }
+    closeList();
+    return out.join('');
   }
 
   let toastTimer = null;
