@@ -1073,6 +1073,81 @@
       position: sticky;
       top: -16px;
     }
+    #modalCheat .modal {
+      max-width: 920px;
+      max-height: 88vh;
+    }
+    .cs-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .cs-filter-row .search-input {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+    .cs-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .sub-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .sub-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+    .sub-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .sub-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .cs-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .cs-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cs-points {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+    .cs-points li { margin: 3px 0; }
+    .cs-points strong { color: var(--text); }
+    .badge-drug-best { background: var(--success-soft); color: var(--success); }
+    .badge-drug-ban { background: var(--danger-soft); color: var(--danger); }
+    .badge-drug-care { background: var(--primary-soft); color: var(--primary); }
 
     /* Toast */
     .toast {
@@ -1375,15 +1450,24 @@
 <div class="modal-backdrop hidden" id="modalCheat">
   <div class="modal">
     <div class="modal-head">
-      <h2>考前 5 分钟超级速查表</h2>
+      <h2>📚 内科护理学 · 考前冲刺知识速查库</h2>
       <button class="close-btn" data-close="modalCheat">×</button>
     </div>
     <div class="modal-body">
       <div class="tabs" id="cheatTabs">
-        <button class="tab-btn active" data-tab="numbers">高频数值</button>
-        <button class="tab-btn" data-tab="drugs">首选药与禁用红线</button>
-        <button class="tab-btn" data-tab="traps">12 处防踩雷清单</button>
+        <button class="tab-btn active" data-tab="systems">九大系统精要</button>
+        <button class="tab-btn" data-tab="numbers">高频数值</button>
+        <button class="tab-btn" data-tab="drugs">首选药与禁忌</button>
+        <button class="tab-btn" data-tab="exams">首选与确诊检查</button>
+        <button class="tab-btn" data-tab="signs">典型体征鉴别</button>
+        <button class="tab-btn" data-tab="nursing">体位·氧疗·饮食·急救</button>
+        <button class="tab-btn" data-tab="traps">12 处防踩雷</button>
       </div>
+      <div class="cs-filter-row">
+        <input type="text" class="search-input" id="cheatSearch" placeholder="在当前模块筛选关键词（如：心衰、胰岛素、青霉素、CT、少尿）...">
+        <span class="cs-count" id="cheatCount"></span>
+      </div>
+      <div class="sub-pills hidden" id="cheatSysPills"></div>
       <div id="cheatContent"></div>
     </div>
   </div>
@@ -2106,23 +2190,118 @@
     });
   }
 
-  // Cheat Sheet
-  function renderCheat(tab) {
+  // Cheat Sheet State & Renderer
+  let cheatState = { tab: 'systems', sys: '全部', kw: '' };
+
+  function updateCheatTabLabels() {
     const cs = DATA.cheatSheet;
-    const wrap = $('cheatContent');
-    if (tab === 'numbers') {
-      wrap.innerHTML = `<table class="cs-table"><thead><tr><th>考点</th><th>核心数值</th></tr></thead><tbody>${
-        cs.numbers.map(r => `<tr><td>${escHtml(r.topic)}</td><td><strong>${escHtml(r.value)}</strong></td></tr>`).join('')
-      }</tbody></table>`;
-    } else if (tab === 'drugs') {
-      wrap.innerHTML = `<table class="cs-table"><thead><tr><th>疾病 / 场景</th><th>首选药物 / 禁用红线</th></tr></thead><tbody>${
-        cs.drugs.map(r => `<tr><td>${escHtml(r.item)}</td><td><strong>${escHtml(r.best)}</strong></td></tr>`).join('')
-      }</tbody></table>`;
-    } else {
-      wrap.innerHTML = `<table class="cs-table"><thead><tr><th>题号</th><th>题干摘要</th><th>防踩雷说明</th></tr></thead><tbody>${
-        cs.traps.map(r => `<tr><td style="white-space:nowrap"><strong>${escHtml(r.id)}</strong></td><td>${escHtml(r.title)}</td><td>${escHtml(r.note)}</td></tr>`).join('')
-      }</tbody></table>`;
+    const labelMap = {
+      systems: `九大系统精要 (${(cs.systems || []).length})`,
+      numbers: `高频数值 (${(cs.numbers || []).length})`,
+      drugs:   `首选药与禁忌 (${(cs.drugs || []).length})`,
+      exams:   `首选与确诊检查 (${(cs.exams || []).length})`,
+      signs:   `典型体征鉴别 (${(cs.signs || []).length})`,
+      nursing: `体位·氧疗·饮食·急救 (${(cs.nursing || []).length})`,
+      traps:   `12 处防踩雷 (${(cs.traps || []).length})`
+    };
+    $('cheatTabs').querySelectorAll('.tab-btn').forEach(btn => {
+      if (labelMap[btn.dataset.tab]) btn.textContent = labelMap[btn.dataset.tab];
+      btn.classList.toggle('active', btn.dataset.tab === cheatState.tab);
+    });
+  }
+
+  function renderCheatSysPills() {
+    const wrap = $('cheatSysPills');
+    if (cheatState.tab !== 'systems') {
+      wrap.classList.add('hidden');
+      return;
     }
+    const sysList = ['全部', ...(DATA.meta.systems || [])];
+    wrap.classList.remove('hidden');
+    wrap.innerHTML = sysList.map(s =>
+      `<button class="sub-pill${cheatState.sys === s ? ' active' : ''}" data-cs-sys="${escHtml(s)}">${escHtml(s.replace('系统', ''))}</button>`
+    ).join('');
+    wrap.querySelectorAll('.sub-pill').forEach(btn => {
+      btn.onclick = () => {
+        cheatState.sys = btn.dataset.csSys;
+        renderCheat();
+      };
+    });
+  }
+
+  function renderCheat(tabOverride) {
+    if (tabOverride) cheatState.tab = tabOverride;
+    updateCheatTabLabels();
+    renderCheatSysPills();
+
+    const cs = DATA.cheatSheet;
+    const tab = cheatState.tab;
+    const kw = (cheatState.kw || '').trim().toLowerCase();
+    const matchKw = text => !kw || String(text || '').toLowerCase().includes(kw);
+    const wrap = $('cheatContent');
+    let count = 0;
+
+    if (tab === 'systems') {
+      const items = (cs.systems || []).filter(c => {
+        if (cheatState.sys !== '全部' && c.sys !== cheatState.sys) return false;
+        return matchKw(c.sys) || matchKw(c.disease) || (c.points || []).some(p => matchKw(p));
+      });
+      count = items.length;
+      wrap.innerHTML = items.length ? items.map(c => `
+        <div class="cs-card">
+          <div class="cs-card-head">
+            <span class="badge badge-sys">${escHtml(c.sys)}</span>
+            <span>${escHtml(c.disease)}</span>
+          </div>
+          <ul class="cs-points">${(c.points || []).map(p => `<li>${formatInline(escHtml(p))}</li>`).join('')}</ul>
+        </div>
+      `).join('') : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的知识卡片</div>';
+    } else if (tab === 'numbers') {
+      const rows = (cs.numbers || []).filter(r => matchKw(r.sys) || matchKw(r.topic) || matchKw(r.value));
+      count = rows.length;
+      wrap.innerHTML = rows.length ? `<table class="cs-table"><thead><tr><th style="width:92px">系统</th><th>高频考点</th><th>核心数值 / 标准</th></tr></thead><tbody>${
+        rows.map(r => `<tr><td><span class="badge badge-sys">${escHtml((r.sys || '').replace('系统',''))}</span></td><td>${escHtml(r.topic)}</td><td><strong>${escHtml(r.value)}</strong></td></tr>`).join('')
+      }</tbody></table>` : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的数值条目</div>';
+    } else if (tab === 'drugs') {
+      const rows = (cs.drugs || []).filter(r => matchKw(r.type) || matchKw(r.item) || matchKw(r.detail || r.best));
+      count = rows.length;
+      wrap.innerHTML = rows.length ? `<table class="cs-table"><thead><tr><th style="width:86px">分类</th><th>疾病 / 场景</th><th>首选药物 / 禁忌红线 / 护理要点</th></tr></thead><tbody>${
+        rows.map(r => {
+          const t = r.type || '用药';
+          const cls = t === '首选药' ? 'badge-drug-best' : t === '禁用红线' ? 'badge-drug-ban' : 'badge-drug-care';
+          return `<tr><td><span class="badge ${cls}">${escHtml(t)}</span></td><td>${escHtml(r.item)}</td><td>${formatInline(escHtml(r.detail || r.best || ''))}</td></tr>`;
+        }).join('')
+      }</tbody></table>` : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的用药条目</div>';
+    } else if (tab === 'exams') {
+      const rows = (cs.exams || []).filter(r => matchKw(r.sys) || matchKw(r.disease) || matchKw(r.bestExam) || matchKw(r.note));
+      count = rows.length;
+      wrap.innerHTML = rows.length ? `<table class="cs-table"><thead><tr><th style="width:86px">系统</th><th>疾病 / 考查角度</th><th>首选 / 确诊检查</th><th>判读要点</th></tr></thead><tbody>${
+        rows.map(r => `<tr><td><span class="badge badge-sys">${escHtml((r.sys || '').replace('系统',''))}</span></td><td>${escHtml(r.disease)}</td><td><strong>${escHtml(r.bestExam)}</strong></td><td>${escHtml(r.note || '')}</td></tr>`).join('')
+      }</tbody></table>` : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的检查条目</div>';
+    } else if (tab === 'signs') {
+      const rows = (cs.signs || []).filter(r => matchKw(r.cat) || matchKw(r.feature) || matchKw(r.disease));
+      count = rows.length;
+      wrap.innerHTML = rows.length ? `<table class="cs-table"><thead><tr><th style="width:86px">分类</th><th>典型体征 / 表现</th><th>对应疾病 / 定位</th></tr></thead><tbody>${
+        rows.map(r => `<tr><td><span class="badge badge-id">${escHtml(r.cat)}</span></td><td><strong>${escHtml(r.feature)}</strong></td><td>${escHtml(r.disease)}</td></tr>`).join('')
+      }</tbody></table>` : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的体征条目</div>';
+    } else if (tab === 'nursing') {
+      const rows = (cs.nursing || []).filter(r => matchKw(r.cat) || matchKw(r.scene) || matchKw(r.action));
+      count = rows.length;
+      wrap.innerHTML = rows.length ? `<table class="cs-table"><thead><tr><th style="width:86px">类别</th><th>临床情境</th><th>核心护理 / 首要措施</th></tr></thead><tbody>${
+        rows.map(r => {
+          const cls = r.cat === '急救首要' ? 'badge-drug-ban' : r.cat === '隔离' ? 'badge-trap' : 'badge-sys';
+          return `<tr><td><span class="badge ${cls}">${escHtml(r.cat)}</span></td><td>${escHtml(r.scene)}</td><td>${formatInline(escHtml(r.action))}</td></tr>`;
+        }).join('')
+      }</tbody></table>` : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的护理条目</div>';
+    } else {
+      const rows = (cs.traps || []).filter(r => matchKw(r.id) || matchKw(r.title) || matchKw(r.note));
+      count = rows.length;
+      wrap.innerHTML = rows.length ? `<table class="cs-table"><thead><tr><th>题号</th><th>题干摘要</th><th>防踩雷说明</th></tr></thead><tbody>${
+        rows.map(r => `<tr><td style="white-space:nowrap"><strong>${escHtml(r.id)}</strong></td><td>${escHtml(r.title)}</td><td>${escHtml(r.note)}</td></tr>`).join('')
+      }</tbody></table>` : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的防踩雷条目</div>';
+    }
+
+    $('cheatCount').textContent = `当前显示 ${count} 条`;
   }
 
   function openModal(id) { $(id).classList.remove('hidden'); }
@@ -2306,12 +2485,19 @@
   $('btnOpenSearch').onclick = () => { openModal('modalSearch'); setTimeout(() => $('searchInput').focus(), 60); };
   $('searchInput').oninput = e => runSearch(e.target.value);
 
-  $('btnOpenCheat').onclick = () => { renderCheat('numbers'); openModal('modalCheat'); };
+  $('btnOpenCheat').onclick = () => {
+    $('cheatSearch').value = cheatState.kw;
+    renderCheat();
+    openModal('modalCheat');
+  };
+  $('cheatSearch').oninput = e => {
+    cheatState.kw = e.target.value;
+    renderCheat();
+  };
   $('cheatTabs').querySelectorAll('.tab-btn').forEach(btn => {
     btn.onclick = () => {
-      $('cheatTabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderCheat(btn.dataset.tab);
+      cheatState.tab = btn.dataset.tab;
+      renderCheat();
     };
   });
 
