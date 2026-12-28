@@ -1503,7 +1503,7 @@
     </div>
     <div class="modal-body">
       <div class="tabs" id="cheatTabs">
-        <button class="tab-btn active" data-tab="keyTopics">🎯 期末25大重点</button>
+        <button class="tab-btn active" data-tab="keyTopics">🎯 期末29大重点</button>
         <button class="tab-btn" data-tab="systems">九大系统精要</button>
         <button class="tab-btn" data-tab="numbers">高频数值</button>
         <button class="tab-btn" data-tab="drugs">首选药与禁忌</button>
@@ -1513,7 +1513,7 @@
         <button class="tab-btn" data-tab="traps">12 处防踩雷</button>
       </div>
       <div class="cs-filter-row">
-        <input type="text" class="search-input" id="cheatSearch" placeholder="在当前模块筛选关键词（如：高血压、心衰、房颤、肺心病、SLE、肝性脑病、尿感、白血病、硝普钠）...">
+        <input type="text" class="search-input" id="cheatSearch" placeholder="在当前模块筛选关键词（如：糖尿病、甲亢、甲减、库欣、高血压、心衰、肺心病、SLE、肝性脑病、白血病）...">
         <span class="cs-count" id="cheatCount"></span>
       </div>
       <div class="sub-pills hidden" id="cheatSysPills"></div>
@@ -2245,7 +2245,7 @@
   function updateCheatTabLabels() {
     const cs = DATA.cheatSheet;
     const labelMap = {
-      keyTopics:  `🎯 期末25大重点 (${(cs.keyTopics || []).length})`,
+      keyTopics:  `🎯 期末29大重点 (${(cs.keyTopics || []).length})`,
       systems:    `九大系统精要 (${(cs.systems || []).length})`,
       numbers:    `高频数值 (${(cs.numbers || []).length})`,
       drugs:      `首选药与禁忌 (${(cs.drugs || []).length})`,
