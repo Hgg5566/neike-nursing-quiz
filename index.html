@@ -1273,6 +1273,15 @@
       color: var(--text-secondary);
     }
     .ecg-sub-note strong { color: var(--text); }
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
 
     /* Toast */
     .toast {
@@ -1682,7 +1691,9 @@
   }
 
   function formatInline(escaped) {
-    return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    return escaped
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
   }
 
   function formatRich(str) {
