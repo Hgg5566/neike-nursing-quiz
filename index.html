@@ -2601,9 +2601,14 @@
     ];
   }
 
+  function normCheatStr(s) {
+    return String(s || '').toLowerCase().replace(/\s+/g, '');
+  }
+
   function countCheatMatches(tab, kw) {
     const cs = DATA.cheatSheet;
-    const matchKw = text => !kw || String(text || '').toLowerCase().includes(kw);
+    const nkw = normCheatStr(kw);
+    const matchKw = text => !nkw || normCheatStr(text).includes(nkw);
     if (tab === 'keyTopics') {
       return (cs.keyTopics || []).filter(t =>
         matchKw(t.module) || matchKw(t.title) || matchKw(t.highlight) ||
@@ -2741,7 +2746,8 @@
     const tab = cheatState.tab;
     const kw = (cheatState.kw || '').trim().toLowerCase();
     renderCheatCrossHits(kw);
-    const matchKw = text => !kw || String(text || '').toLowerCase().includes(kw);
+    const nkw = normCheatStr(kw);
+    const matchKw = text => !nkw || normCheatStr(text).includes(nkw);
     const wrap = $('cheatContent');
     let count = 0;
 
