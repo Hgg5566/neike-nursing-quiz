@@ -347,10 +347,131 @@
       transition: all 0.15s;
     }
     .ch-card:hover { border-color: var(--primary); transform: translateY(-1px); }
-    .ch-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .ch-head-right { display: flex; align-items: center; gap: 6px; }
+    .ch-exam-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      background: var(--purple-soft);
+      color: var(--purple);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ch-exam-btn:hover { background: var(--purple); border-color: var(--purple); color: #fff; }
     .ch-tag { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 6px; }
     .ch-meta { font-size: 12px; color: var(--text-muted); }
     .ch-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+
+    /* Chapter Random Exam Builder Modal */
+    #modalExamConfig .modal { max-width: 600px; }
+    .ec-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ec-sec-head:first-child { margin-top: 0; }
+    .ec-quick-links { display: flex; gap: 8px; }
+    .ec-link-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .ec-link-btn:hover { text-decoration: underline; }
+    .ec-ch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .ec-ch-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .ec-ch-item:hover { border-color: var(--primary); }
+    .ec-ch-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .ec-ch-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ec-ch-item.selected .ec-ch-check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .ec-ch-info { flex: 1; min-width: 0; }
+    .ec-ch-title { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .ec-ch-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .ec-pills { display: flex; gap: 7px; flex-wrap: wrap; }
+    .ec-pill {
+      font-size: 12.8px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ec-pill:hover { border-color: var(--purple); color: var(--purple); }
+    .ec-pill.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+    .ec-summary {
+      margin: 16px 0 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--purple-soft);
+      border-left: 3.5px solid var(--purple);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .ec-start-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .ec-start-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    @media (max-width: 520px) {
+      .ec-ch-grid { grid-template-columns: 1fr; }
+    }
 
     /* Systems Grid */
     .sys-grid {
@@ -1400,6 +1521,7 @@
         <div class="exam-btns" style="flex-wrap:wrap">
           <button class="pill-btn" id="btnExam50">▶ 50题 / 45分</button>
           <button class="pill-btn" id="btnExam100">▶ 100题 / 90分</button>
+          <button class="pill-btn" id="btnExamByChapter">📑 按章节组卷</button>
           <button class="pill-btn" id="btnExamUnseenWrong">🎯 仅未做与错题</button>
         </div>
       </div>
@@ -1611,6 +1733,46 @@
       <div class="cs-cross-hits hidden" id="cheatCrossHits"></div>
       <div class="sub-pills hidden" id="cheatSysPills"></div>
       <div id="cheatContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTER RANDOM EXAM BUILDER MODAL -->
+<div class="modal-backdrop hidden" id="modalExamConfig">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📑 按章节随机组卷模拟考试</h2>
+      <button class="close-btn" data-close="modalExamConfig">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="ec-sec-head">
+        <span>① 选择章节（支持单选或多选）</span>
+        <div class="ec-quick-links">
+          <button class="ec-link-btn" id="btnEcAll">全选</button>
+          <button class="ec-link-btn" id="btnEcClear">清空</button>
+        </div>
+      </div>
+      <div class="ec-ch-grid" id="ecChapterGrid"></div>
+
+      <div class="ec-sec-head"><span>② 题源范围</span></div>
+      <div class="ec-pills" id="ecSourcePills">
+        <button class="ec-pill active" data-ec-src="all">全部题目</button>
+        <button class="ec-pill" data-ec-src="unseen">仅未做题</button>
+        <button class="ec-pill" data-ec-src="unseenWrong">仅未做与错题</button>
+        <button class="ec-pill" data-ec-src="wrong">仅错题</button>
+      </div>
+
+      <div class="ec-sec-head"><span>③ 抽取题量</span></div>
+      <div class="ec-pills" id="ecCountPills">
+        <button class="ec-pill" data-ec-cnt="20">20 题</button>
+        <button class="ec-pill" data-ec-cnt="30">30 题</button>
+        <button class="ec-pill active" data-ec-cnt="50">50 题</button>
+        <button class="ec-pill" data-ec-cnt="100">100 题</button>
+        <button class="ec-pill" data-ec-cnt="0">全部</button>
+      </div>
+
+      <div class="ec-summary" id="ecSummary"></div>
+      <button class="btn btn-primary ec-start-btn" id="btnEcStart">🚀 开始模拟考试</button>
     </div>
   </div>
 </div>
@@ -1937,18 +2099,34 @@
       const qs = ALL_QS.filter(q => q.chapter === ch.id);
       const done = qs.filter(q => store.records[q.id]).length;
       const p = qs.length ? Math.round((done / qs.length) * 100) : 0;
-      const btn = document.createElement('button');
-      btn.className = 'ch-card';
-      btn.innerHTML = `
+      const card = document.createElement('div');
+      card.className = 'ch-card';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.style.cursor = 'pointer';
+      card.innerHTML = `
         <div class="ch-head">
           <span class="ch-tag">${escHtml(ch.id)}</span>
-          <span class="ch-meta">${done} / ${qs.length} 题（${p}%）</span>
+          <div class="ch-head-right">
+            <button class="ch-exam-btn" data-ch-exam="${escHtml(ch.id)}" title="按本章随机组卷模拟考">⏱ 随机组卷</button>
+            <span class="ch-meta">${done} / ${qs.length} 题（${p}%）</span>
+          </div>
         </div>
         <div class="ch-name">${escHtml(ch.name)}</div>
         <div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div>
       `;
-      btn.onclick = () => startSession(`${ch.id} ${ch.name}`, qs, 'practice');
-      chGrid.appendChild(btn);
+      card.onclick = () => startSession(`${ch.id} ${ch.name}`, qs, 'practice');
+      card.onkeydown = e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === card) {
+          e.preventDefault();
+          startSession(`${ch.id} ${ch.name}`, qs, 'practice');
+        }
+      };
+      card.querySelector('[data-ch-exam]').onclick = e => {
+        e.stopPropagation();
+        openExamConfig([ch.id]);
+      };
+      chGrid.appendChild(card);
     });
 
     // Systems
@@ -2960,6 +3138,123 @@
   };
   $('btnExam50').onclick = e => { e.stopPropagation(); openExam50(); };
   $('btnExam100').onclick = e => { e.stopPropagation(); startSession('随机模拟考（100题）', shuffleArr(ALL_QS).slice(0, 100), 'exam', { duration: 90 * 60 }); };
+  // Chapter Random Exam Builder
+  let examCfg = {
+    chapters: new Set(DATA.meta.chapters.map(c => c.id)),
+    source: 'all', // 'all' | 'unseen' | 'unseenWrong' | 'wrong'
+    count: 50      // 0 means all
+  };
+
+  function getExamCfgPool() {
+    return ALL_QS.filter(q => {
+      if (!examCfg.chapters.has(q.chapter)) return false;
+      if (examCfg.source === 'unseen') return !store.records[q.id];
+      if (examCfg.source === 'unseenWrong') return !store.records[q.id] || store.wrongBook.includes(q.id);
+      if (examCfg.source === 'wrong') return store.wrongBook.includes(q.id);
+      return true;
+    });
+  }
+
+  function renderExamConfig() {
+    const chWrap = $('ecChapterGrid');
+    chWrap.innerHTML = DATA.meta.chapters.map(ch => {
+      const qs = ALL_QS.filter(q => q.chapter === ch.id);
+      const unseen = qs.filter(q => !store.records[q.id]).length;
+      const wrong = qs.filter(q => store.wrongBook.includes(q.id)).length;
+      const sel = examCfg.chapters.has(ch.id);
+      return `
+        <button class="ec-ch-item${sel ? ' selected' : ''}" data-ec-ch="${escHtml(ch.id)}">
+          <span class="ec-ch-check">${sel ? '✓' : ''}</span>
+          <div class="ec-ch-info">
+            <div class="ec-ch-title">${escHtml(ch.id)} ${escHtml(ch.name)}</div>
+            <div class="ec-ch-meta">共 ${qs.length} 题 · 未做 ${unseen} · 错题 ${wrong}</div>
+          </div>
+        </button>
+      `;
+    }).join('');
+    chWrap.querySelectorAll('[data-ec-ch]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.ecCh;
+        if (examCfg.chapters.has(id)) examCfg.chapters.delete(id);
+        else examCfg.chapters.add(id);
+        renderExamConfig();
+      };
+    });
+
+    $('ecSourcePills').querySelectorAll('.ec-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.ecSrc === examCfg.source);
+    });
+    $('ecCountPills').querySelectorAll('.ec-pill').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.ecCnt) === examCfg.count);
+    });
+
+    const pool = getExamCfgPool();
+    const pickCount = examCfg.count === 0 ? pool.length : Math.min(examCfg.count, pool.length);
+    const mins = pickCount > 0 ? Math.max(5, Math.round(pickCount * 0.9)) : 0;
+    const summaryEl = $('ecSummary');
+    const startBtn = $('btnEcStart');
+    if (examCfg.chapters.size === 0) {
+      summaryEl.textContent = '请至少勾选 1 个章节后再开始模拟考试';
+      startBtn.disabled = true;
+    } else if (pool.length === 0) {
+      summaryEl.textContent = '当前所选章节与题源条件下暂无可用题目，请调整题源或增加章节';
+      startBtn.disabled = true;
+    } else {
+      summaryEl.textContent = `当前题池共 ${pool.length} 题 · 将随机抽取 ${pickCount} 题 · 限时 ${mins} 分钟`;
+      startBtn.disabled = false;
+    }
+  }
+
+  function openExamConfig(preselectIds) {
+    if (Array.isArray(preselectIds) && preselectIds.length) {
+      examCfg.chapters = new Set(preselectIds);
+    } else {
+      examCfg.chapters = new Set(DATA.meta.chapters.map(c => c.id));
+    }
+    examCfg.source = 'all';
+    if (![20, 30, 50, 100, 0].includes(examCfg.count)) examCfg.count = 50;
+    renderExamConfig();
+    openModal('modalExamConfig');
+  }
+
+  $('btnExamByChapter').onclick = e => {
+    e.stopPropagation();
+    openExamConfig();
+  };
+  $('btnEcAll').onclick = () => {
+    examCfg.chapters = new Set(DATA.meta.chapters.map(c => c.id));
+    renderExamConfig();
+  };
+  $('btnEcClear').onclick = () => {
+    examCfg.chapters.clear();
+    renderExamConfig();
+  };
+  $('ecSourcePills').querySelectorAll('.ec-pill').forEach(btn => {
+    btn.onclick = () => {
+      examCfg.source = btn.dataset.ecSrc;
+      renderExamConfig();
+    };
+  });
+  $('ecCountPills').querySelectorAll('.ec-pill').forEach(btn => {
+    btn.onclick = () => {
+      examCfg.count = Number(btn.dataset.ecCnt);
+      renderExamConfig();
+    };
+  });
+  $('btnEcStart').onclick = () => {
+    const pool = getExamCfgPool();
+    if (!pool.length || !examCfg.chapters.size) return;
+    const pickCount = examCfg.count === 0 ? pool.length : Math.min(examCfg.count, pool.length);
+    const picked = shuffleArr(pool).slice(0, pickCount);
+    const duration = Math.max(5, Math.round(pickCount * 0.9)) * 60;
+    const orderedIds = DATA.meta.chapters.map(c => c.id).filter(id => examCfg.chapters.has(id));
+    const title = orderedIds.length === DATA.meta.chapters.length
+      ? `全章节模拟考（${picked.length}题）`
+      : `${orderedIds.join('+')} 章节模拟考（${picked.length}题）`;
+    closeModal('modalExamConfig');
+    startSession(title, picked, 'exam', { duration });
+  };
+
   $('btnExamUnseenWrong').onclick = e => {
     e.stopPropagation();
     const pool = ALL_QS.filter(q => !store.records[q.id] || store.wrongBook.includes(q.id));
@@ -3113,11 +3408,11 @@
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === 'Escape') {
-      ['modalSheet', 'modalSearch', 'modalCheat'].forEach(closeModal);
+      ['modalSheet', 'modalSearch', 'modalCheat', 'modalExamConfig'].forEach(closeModal);
       return;
     }
     if ($('viewQuiz').classList.contains('hidden')) return;
-    if (!$('modalSheet').classList.contains('hidden') || !$('modalSearch').classList.contains('hidden') || !$('modalCheat').classList.contains('hidden')) return;
+    if (!$('modalSheet').classList.contains('hidden') || !$('modalSearch').classList.contains('hidden') || !$('modalCheat').classList.contains('hidden') || !$('modalExamConfig').classList.contains('hidden')) return;
 
     const k = e.key.toUpperCase();
     const numMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E' };
