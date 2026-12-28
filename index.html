@@ -1197,6 +1197,83 @@
       font-weight: 600;
     }
 
+    /* Cross-tab search hint pills */
+    .cs-cross-hits {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: -4px 0 11px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12.2px;
+      color: var(--text-secondary);
+    }
+    .cs-cross-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--primary);
+      background: var(--surface);
+      color: var(--primary);
+      transition: all 0.15s;
+    }
+    .cs-cross-pill:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ECG Recognition Cards & Theme-Aware Inline SVG Waveforms */
+    .ecg-wrap {
+      margin: 8px 0 10px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #fecaca;
+      background: #fff8f8;
+    }
+    [data-theme="dark"] .ecg-wrap {
+      border-color: rgba(52, 211, 153, 0.28);
+      background: #071318;
+    }
+    .ecg-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .ecg-grid-sm { stroke: #fee2e2; stroke-width: 0.6; }
+    .ecg-grid-lg { stroke: #fca5a5; stroke-width: 1.0; opacity: 0.85; }
+    .ecg-wave { fill: none; stroke: #111827; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ecg-wave-hi { fill: none; stroke: #dc2626; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .ecg-wave-alt { fill: none; stroke: #0284c7; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ecg-ann { fill: #b91c1c; font-size: 10.5px; font-weight: 700; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+    .ecg-ann-muted { fill: #475569; font-size: 10px; font-weight: 600; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+    .ecg-ann-blue { fill: #0369a1; font-size: 10px; font-weight: 700; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+    .ecg-base { stroke: #94a3b8; stroke-width: 0.9; stroke-dasharray: 4 3; opacity: 0.65; }
+    .ecg-brace { fill: none; stroke: #dc2626; stroke-width: 1.2; }
+    [data-theme="dark"] .ecg-grid-sm { stroke: rgba(248, 113, 113, 0.11); }
+    [data-theme="dark"] .ecg-grid-lg { stroke: rgba(248, 113, 113, 0.26); }
+    [data-theme="dark"] .ecg-wave { stroke: #34d399; }
+    [data-theme="dark"] .ecg-wave-hi { stroke: #fbbf24; }
+    [data-theme="dark"] .ecg-wave-alt { stroke: #38bdf8; }
+    [data-theme="dark"] .ecg-ann { fill: #fbbf24; }
+    [data-theme="dark"] .ecg-ann-muted { fill: #94a3b8; }
+    [data-theme="dark"] .ecg-ann-blue { fill: #7dd3fc; }
+    [data-theme="dark"] .ecg-brace { stroke: #fbbf24; }
+    .ecg-sub-note {
+      margin-top: 7px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+    .ecg-sub-note strong { color: var(--text); }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1504,6 +1581,7 @@
     <div class="modal-body">
       <div class="tabs" id="cheatTabs">
         <button class="tab-btn active" data-tab="keyTopics">🎯 期末29大重点</button>
+        <button class="tab-btn" data-tab="ecg">📈 心电图识别</button>
         <button class="tab-btn" data-tab="systems">九大系统精要</button>
         <button class="tab-btn" data-tab="numbers">高频数值</button>
         <button class="tab-btn" data-tab="drugs">首选药与禁忌</button>
@@ -1513,9 +1591,10 @@
         <button class="tab-btn" data-tab="traps">12 处防踩雷</button>
       </div>
       <div class="cs-filter-row">
-        <input type="text" class="search-input" id="cheatSearch" placeholder="在当前模块筛选关键词（如：糖尿病、甲亢、甲减、库欣、高血压、心衰、肺心病、SLE、肝性脑病、白血病）...">
+        <input type="text" class="search-input" id="cheatSearch" placeholder="在当前模块筛选（支持跨模块直达提示，如：f波、F波、病理性Q波、室颤、糖尿病、甲亢、肺心病）...">
         <span class="cs-count" id="cheatCount"></span>
       </div>
+      <div class="cs-cross-hits hidden" id="cheatCrossHits"></div>
       <div class="sub-pills hidden" id="cheatSysPills"></div>
       <div id="cheatContent"></div>
     </div>
@@ -2240,20 +2319,361 @@
   }
 
   // Cheat Sheet State & Renderer
-  let cheatState = { tab: 'keyTopics', sys: '全部', ktMod: '全部', kw: '' };
+  let cheatState = { tab: 'keyTopics', sys: '全部', ktMod: '全部', ecgCat: '全部', kw: '' };
+
+  function renderEcgSvg(type) {
+    const W = 540, H = 132;
+    const grid = `<defs>
+      <pattern id="ecg-sm-${type}" width="8" height="8" patternUnits="userSpaceOnUse">
+        <path d="M 8 0 L 0 0 0 8" fill="none" class="ecg-grid-sm"/>
+      </pattern>
+      <pattern id="ecg-lg-${type}" width="40" height="40" patternUnits="userSpaceOnUse">
+        <rect width="40" height="40" fill="url(#ecg-sm-${type})"/>
+        <path d="M 40 0 L 0 0 0 40" fill="none" class="ecg-grid-lg"/>
+      </pattern>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#ecg-lg-${type})"/>`;
+
+    const beat = (x, pH = 9, pr = 22, qrsW = 14, rH = 44, stOff = 0, tH = 14, wide = false, invT = false, uW = false) => {
+      const y = 84;
+      let d = `M ${x} ${y}`;
+      if (pH > 0) d += ` L ${x + 8} ${y} Q ${x + 15} ${y - pH} ${x + 22} ${y}`;
+      const qx = x + 22 + Math.max(0, pr - 14);
+      d += ` L ${qx} ${y}`;
+      if (!wide) {
+        d += ` L ${qx + 2} ${y + 6} L ${qx + 7} ${y - rH} L ${qx + 12} ${y + 11} L ${qx + qrsW} ${y + stOff}`;
+      } else {
+        d += ` L ${qx + 5} ${y - rH} Q ${qx + 12} ${y - rH - 6} ${qx + 17} ${y + 18} L ${qx + 26} ${y + stOff}`;
+      }
+      const tx = qx + (wide ? 26 : qrsW) + 12;
+      const th = invT ? -tH : tH;
+      d += ` L ${tx - 6} ${y + stOff} Q ${tx + 6} ${y + stOff - th} ${tx + 18} ${y}`;
+      if (uW) d += ` Q ${tx + 26} ${y - 11} ${tx + 34} ${y}`;
+      d += ` L ${tx + (uW ? 38 : 26)} ${y}`;
+      return d;
+    };
+
+    const cont = d => d.replace(/^M\s+\d+\s+\d+/, '');
+    let body = '';
+    if (type === 'normal') {
+      body = `
+        <path class="ecg-wave" d="M 10 84 ${cont(beat(22))} L 152 84 ${cont(beat(162))} L 292 84 ${cont(beat(302))} L 432 84 ${cont(beat(442))} L 530 84"/>
+        <text class="ecg-ann" x="34" y="68">P</text>
+        <text class="ecg-ann" x="62" y="34">R</text>
+        <text class="ecg-ann-muted" x="50" y="103">Q</text>
+        <text class="ecg-ann-muted" x="72" y="108">S</text>
+        <text class="ecg-ann" x="97" y="64">T</text>
+        <path class="ecg-brace" d="M 30 112 L 30 117 L 60 117 L 60 112"/>
+        <text class="ecg-ann-muted" x="24" y="128">PR 0.12~0.20s</text>
+        <path class="ecg-brace" d="M 199 22 L 199 16 L 339 16 L 339 22"/>
+        <text class="ecg-ann" x="220" y="12">R-R 规则 · 60~100次/分</text>
+        <text class="ecg-ann-blue" x="405" y="125">QRS 0.06~0.10s</text>
+      `;
+    } else if (type === 'leads') {
+      body = `
+        <text class="ecg-ann" x="18" y="20">四肢导联（红黄绿黑）</text>
+        <rect x="64" y="32" width="76" height="82" rx="14" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.45"/>
+        <circle cx="46" cy="48" r="9" fill="#ef4444"/><text x="42" y="52" fill="#fff" font-size="10" font-weight="700">R</text>
+        <text class="ecg-ann-muted" x="12" y="68">红:右上肢</text>
+        <circle cx="158" cy="48" r="9" fill="#eab308"/><text x="154" y="52" fill="#fff" font-size="10" font-weight="700">L</text>
+        <text class="ecg-ann-muted" x="142" y="68">黄:左上肢</text>
+        <circle cx="52" cy="112" r="9" fill="#1f2937"/><text x="47" y="116" fill="#fff" font-size="9.5" font-weight="700">N</text>
+        <text class="ecg-ann-muted" x="12" y="128">黑:右下(地)</text>
+        <circle cx="152" cy="112" r="9" fill="#22c55e"/><text x="148" y="116" fill="#fff" font-size="10" font-weight="700">F</text>
+        <text class="ecg-ann-muted" x="142" y="128">绿:左下肢</text>
+        <line x1="220" y1="18" x2="220" y2="118" class="ecg-base"/>
+        <text class="ecg-ann" x="238" y="20">胸导联 V1~V6 &amp; 心梗常见定位</text>
+        <line x1="305" y1="30" x2="305" y2="96" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+        <circle cx="288" cy="48" r="7" fill="#dc2626"/><text x="275" y="42" class="ecg-ann-muted">V1</text>
+        <circle cx="322" cy="48" r="7" fill="#f97316"/><text x="328" y="42" class="ecg-ann-muted">V2</text>
+        <circle cx="342" cy="60" r="7" fill="#eab308"/><text x="348" y="56" class="ecg-ann-muted">V3</text>
+        <circle cx="362" cy="70" r="7" fill="#22c55e"/><text x="366" y="84" class="ecg-ann-muted">V4</text>
+        <circle cx="386" cy="70" r="7" fill="#0ea5e9"/><text x="389" y="84" class="ecg-ann-muted">V5</text>
+        <circle cx="410" cy="70" r="7" fill="#8b5cf6"/><text x="412" y="84" class="ecg-ann-muted">V6</text>
+        <text class="ecg-ann-blue" x="238" y="106">V1~V3 前间壁 ｜ V3~V5 前壁 ｜ V1~V6 广泛前壁</text>
+        <text class="ecg-ann-blue" x="238" y="122">Ⅱ/Ⅲ/aVF 下壁 ｜ Ⅰ/aVL/V5~V6 高侧壁</text>
+      `;
+    } else if (type === 'sinus_tb') {
+      body = `
+        <text class="ecg-ann" x="14" y="16">窦速 (&gt;100次/分 · R-R &lt;3大格)</text>
+        <path class="ecg-wave-hi" d="M 8 44 L 18 44 Q 23 36 28 44 L 34 44 L 38 18 L 42 50 L 45 44 Q 52 34 59 44 L 74 44 Q 79 36 84 44 L 90 44 L 94 18 L 98 50 L 101 44 Q 108 34 115 44 L 130 44 Q 135 36 140 44 L 146 44 L 150 18 L 154 50 L 157 44 Q 164 34 171 44 L 186 44 Q 191 36 196 44 L 202 44 L 206 18 L 210 50 L 213 44 Q 220 34 227 44 L 246 44"/>
+        <line x1="262" y1="8" x2="262" y2="124" class="ecg-base"/>
+        <text class="ecg-ann-blue" x="278" y="16">窦缓 (&lt;60次/分 · R-R &gt;5大格)</text>
+        <path class="ecg-wave-alt" d="M 272 92 L 288 92 Q 295 82 302 92 L 316 92 L 320 56 L 325 102 L 329 92 L 342 92 Q 350 78 358 92 L 450 92 Q 457 82 464 92 L 478 92 L 482 56 L 487 102 L 491 92 L 504 92 Q 512 78 520 92 L 534 92"/>
+        <path class="ecg-brace" d="M 320 112 L 320 117 L 482 117 L 482 112"/>
+        <text class="ecg-ann-muted" x="372" y="128">R-R 明显拉长</text>
+      `;
+    } else if (type === 'pac') {
+      body = `
+        <path class="ecg-wave" d="M 10 84 ${cont(beat(18))} L 146 84 ${cont(beat(154))} L 256 84"/>
+        <path class="ecg-wave-hi" d="M 256 84 L 266 84 Q 272 94 278 84 L 290 84 L 292 90 L 297 40 L 302 95 L 306 84 Q 316 70 326 84 L 352 84"/>
+        <path class="ecg-wave" d="M 352 84 L 382 84 ${cont(beat(390))} L 532 84"/>
+        <text class="ecg-ann" x="262" y="28">提前异形 P'</text>
+        <text class="ecg-ann" x="256" y="106">P'倒置</text>
+        <path class="ecg-brace" d="M 300 113 L 300 118 L 430 118 L 430 113"/>
+        <text class="ecg-ann-blue" x="315" y="129">不完全代偿（窄QRS）</text>
+      `;
+    } else if (type === 'psvt') {
+      let p = 'M 6 84';
+      for (let x = 14; x < 516; x += 38) {
+        p += ` L ${x} 84 L ${x + 3} 90 L ${x + 7} 34 L ${x + 11} 96 L ${x + 14} 84 Q ${x + 21} 72 ${x + 28} 84`;
+      }
+      body = `
+        <path class="ecg-wave" d="${p} L 534 84"/>
+        <text class="ecg-ann" x="18" y="20">心室率 150~250 次/分 · 绝对规则 · 窄 QRS（P 波常埋没）</text>
+        <text class="ecg-ann-blue" x="18" y="120">突发突止 ｜ 刺激迷走神经 → 药物首选腺苷 → 根治射频消融</text>
+      `;
+    } else if (type === 'afl') {
+      let p = 'M 6 84';
+      for (let x = 10; x < 518; x += 22) {
+        if (x === 98 || x === 230 || x === 362 || x === 494) {
+          p += ` L ${x + 2} 84 L ${x + 6} 28 L ${x + 11} 96 L ${x + 16} 84`;
+        } else {
+          p += ` L ${x + 6} 67 L ${x + 14} 95 L ${x + 22} 84`;
+        }
+      }
+      body = `
+        <path class="ecg-wave" d="${p} L 534 84"/>
+        <text class="ecg-ann" x="18" y="18">房扑：规则锯齿状大 F 波（250~350 次/分）</text>
+        <text class="ecg-ann-blue" x="138" y="118">F 波形态大小一致、等电位线消失</text>
+      `;
+    } else if (type === 'afib') {
+      const rr = [24, 92, 198, 254, 382, 448];
+      let d = 'M 8 82';
+      let cx = 8;
+      rr.forEach(rx => {
+        while (cx + 12 < rx) {
+          const dy = ((cx * 7) % 13) - 6;
+          d += ` Q ${cx + 5} ${82 + dy} ${cx + 10} ${82 - Math.round(dy * 0.7)}`;
+          cx += 10;
+        }
+        d += ` L ${rx} 82 L ${rx + 3} 88 L ${rx + 8} 32 L ${rx + 12} 95 L ${rx + 15} 82 Q ${rx + 22} 70 ${rx + 29} 82`;
+        cx = rx + 29;
+      });
+      body = `
+        <path class="ecg-wave" d="${d} L 534 82"/>
+        <text class="ecg-ann" x="16" y="18">P 波消失 → 小 f 波（350~600次/分）· R-R 绝对不齐</text>
+        <path class="ecg-brace" d="M 100 106 L 100 111 L 206 111 L 206 106"/>
+        <path class="ecg-brace" d="M 206 106 L 206 111 L 262 111 L 262 106"/>
+        <path class="ecg-brace" d="M 262 106 L 262 111 L 390 111 L 390 106"/>
+        <text class="ecg-ann-muted" x="132" y="126">长</text>
+        <text class="ecg-ann-muted" x="228" y="126">短</text>
+        <text class="ecg-ann-muted" x="315" y="126">更长</text>
+        <text class="ecg-ann-blue" x="415" y="126">临床：短绌脉</text>
+      `;
+    } else if (type === 'pvc') {
+      body = `
+        <path class="ecg-wave" d="M 10 80 ${cont(beat(18, 9, 22, 14, 42))} L 146 80"/>
+        <path class="ecg-wave-hi" d="M 146 80 L 188 80 L 198 22 Q 208 16 218 106 L 234 80 Q 248 112 268 80 L 348 80"/>
+        <path class="ecg-wave" d="M 348 80 ${cont(beat(354, 9, 22, 14, 42))} L 534 80"/>
+        <text class="ecg-ann" x="166" y="16">无P波 · 宽大畸形QRS(≥0.12s)</text>
+        <text class="ecg-ann" x="232" y="120">T波与主波相反</text>
+        <path class="ecg-brace" d="M 65 110 L 65 115 L 399 115 L 399 110"/>
+        <text class="ecg-ann-blue" x="100" y="128">完全代偿间歇 = 2×正常 R-R</text>
+      `;
+    } else if (type === 'vt') {
+      let d = 'M 6 76';
+      for (let x = 14; x < 514; x += 48) {
+        d += ` L ${x} 76 L ${x + 12} 22 Q ${x + 20} 16 ${x + 26} 102 Q ${x + 36} 118 ${x + 48} 76`;
+      }
+      body = `
+        <path class="ecg-wave-hi" d="${d} L 534 76"/>
+        <text class="ecg-ann" x="16" y="15">室速：连续 ≥3 个宽大畸形 QRS（100~250 次/分）</text>
+        <text class="ecg-ann-blue" x="16" y="126">AMI 出现室速预示即将室颤 ｜ 稳定利多卡因 · 不稳定同步电复律</text>
+      `;
+    } else if (type === 'vf') {
+      body = `
+        <path class="ecg-wave-hi" d="M 6 70 Q 16 42 26 92 Q 36 106 46 54 Q 54 34 66 88 Q 76 112 88 60 Q 98 46 110 82 Q 118 96 130 48 Q 142 24 154 96 Q 166 114 176 58 Q 186 38 198 84 Q 208 100 220 52 Q 232 28 242 92 Q 254 108 264 62 Q 274 44 286 90 Q 296 104 308 46 Q 318 26 330 86 Q 340 110 352 56 Q 364 40 374 88 Q 384 102 396 50 Q 406 30 418 94 Q 428 112 440 60 Q 450 42 462 84 Q 474 100 486 52 Q 496 34 508 92 Q 520 108 532 64"/>
+        <text class="ecg-ann" x="16" y="18">室颤：QRS-T 完全消失，代以 250~500 次/分极不规则颤动波</text>
+        <text class="ecg-ann-blue" x="16" y="125">心跳骤停表现！唯一首选：非同步直流电除颤 (双向200J / 单向360J)</text>
+      `;
+    } else if (type === 'avb1') {
+      body = `
+        <path class="ecg-wave" d="M 8 84 ${cont(beat(14, 9, 44))} L 180 84 ${cont(beat(188, 9, 44))} L 354 84 ${cont(beat(362, 9, 44))} L 534 84"/>
+        <path class="ecg-brace" d="M 22 104 L 22 109 L 80 109 L 80 104"/>
+        <path class="ecg-brace" d="M 196 104 L 196 109 L 254 109 L 254 104"/>
+        <path class="ecg-brace" d="M 370 104 L 370 109 L 428 109 L 428 104"/>
+        <text class="ecg-ann" x="14" y="124">PR 恒定 &gt;0.20s（&gt;1大格）</text>
+        <text class="ecg-ann-blue" x="280" y="20">无漏搏（1:1 全部下传）</text>
+      `;
+    } else if (type === 'avb2_1') {
+      body = `
+        <path class="ecg-wave" d="M 8 84 ${cont(beat(14, 9, 20))} L 146 84 ${cont(beat(152, 9, 38))} L 302 84 ${cont(beat(308, 9, 54))}"/>
+        <path class="ecg-wave-hi" d="M 464 84 L 472 84 Q 479 74 486 84 L 532 84"/>
+        <text class="ecg-ann-muted" x="34" y="114">PR短</text>
+        <text class="ecg-ann-muted" x="180" y="114">PR变长</text>
+        <text class="ecg-ann" x="340" y="114">PR更长</text>
+        <text class="ecg-ann" x="454" y="62">孤立P(漏搏)</text>
+        <text class="ecg-ann-blue" x="16" y="20">二度Ⅰ型（文氏现象）：PR 渐长 → 直至脱落 1 次 QRS</text>
+      `;
+    } else if (type === 'avb2_2') {
+      body = `
+        <path class="ecg-wave" d="M 8 84 ${cont(beat(14, 9, 22))} L 160 84"/>
+        <path class="ecg-wave-hi" d="M 160 84 L 168 84 Q 175 74 182 84 L 248 84"/>
+        <path class="ecg-wave" d="M 248 84 ${cont(beat(256, 9, 22))} L 402 84 ${cont(beat(410, 9, 22))} L 534 84"/>
+        <text class="ecg-ann" x="150" y="60">突然漏搏!</text>
+        <text class="ecg-ann-muted" x="32" y="114">PR恒定</text>
+        <text class="ecg-ann-muted" x="276" y="114">PR恒定</text>
+        <text class="ecg-ann-muted" x="428" y="114">PR恒定</text>
+        <text class="ecg-ann-blue" x="16" y="20">二度Ⅱ型（莫氏Ⅱ型）：PR 恒定不变 + 突然 QRS 脱落</text>
+      `;
+    } else if (type === 'avb3') {
+      body = `
+        <path class="ecg-wave" d="M 8 84 L 22 84 Q 29 74 36 84 L 62 84 L 66 90 L 72 32 L 77 96 L 82 84 Q 90 70 98 84 L 136 84 Q 143 74 150 84 L 250 84 Q 257 74 264 84 L 296 84 L 300 90 L 306 32 L 311 96 L 316 84 Q 324 70 332 84 L 364 84 Q 371 74 378 84 L 478 84 Q 485 74 492 84 L 534 84"/>
+        <text class="ecg-ann" x="22" y="68">P</text>
+        <text class="ecg-ann" x="136" y="68">P</text>
+        <text class="ecg-ann" x="250" y="68">P</text>
+        <text class="ecg-ann" x="364" y="68">P</text>
+        <text class="ecg-ann" x="478" y="68">P</text>
+        <text class="ecg-ann-blue" x="16" y="20">三度 AVB：P 与 QRS 完全分离（房率 &gt; 室率，各跳各的）</text>
+        <text class="ecg-ann-muted" x="16" y="122">P-P 规律 ｜ R-R 慢且规律（30~40次/分）｜ 根本治疗：人工心脏起搏器</text>
+      `;
+    } else if (type === 'angina') {
+      body = `
+        <text class="ecg-ann" x="14" y="16">稳定型心绞痛：ST 水平压低 ≥0.1mV</text>
+        <line x1="12" y1="74" x2="256" y2="74" class="ecg-base"/>
+        <path class="ecg-wave" d="M 16 74 L 42 74 Q 50 64 58 74 L 84 74 L 87 80 L 92 26 L 97 86 L 101 86 L 138 86 Q 150 74 166 74 L 248 74"/>
+        <path class="ecg-wave-hi" d="M 101 86 L 138 86"/>
+        <text class="ecg-ann" x="98" y="106">ST压低 ≥0.1mV</text>
+        <line x1="270" y1="12" x2="270" y2="122" class="ecg-base"/>
+        <text class="ecg-ann-blue" x="282" y="16">变异型心绞痛：ST 一过性抬高</text>
+        <line x1="280" y1="74" x2="528" y2="74" class="ecg-base"/>
+        <path class="ecg-wave-alt" d="M 284 74 L 310 74 Q 318 64 326 74 L 352 74 L 355 80 L 360 28 L 366 60 Q 388 46 410 74 L 520 74"/>
+        <text class="ecg-ann-blue" x="358" y="106">痉挛期ST抬高（首选CCB）</text>
+      `;
+    } else if (type === 'ami') {
+      body = `
+        <line x1="10" y1="76" x2="530" y2="76" class="ecg-base"/>
+        <path class="ecg-wave" d="M 14 76 L 40 76 Q 48 66 56 76 L 78 76 L 88 110 L 96 76 L 106 24 L 116 40 Q 134 26 154 76 L 180 76"/>
+        <path class="ecg-wave-hi" d="M 108 30 Q 134 22 152 74"/>
+        <text class="ecg-ann" x="50" y="124">病理性Q波(≥0.04s,&gt;1/4R)</text>
+        <text class="ecg-ann" x="118" y="18">ST 弓背向上抬高</text>
+        <text class="ecg-ann-muted" x="24" y="20">急性期</text>
+        <line x1="226" y1="16" x2="226" y2="118" class="ecg-base"/>
+        <text class="ecg-ann-blue" x="242" y="20">动态演变（亚急性/陈旧期）</text>
+        <path class="ecg-wave-alt" d="M 244 76 L 266 76 Q 273 66 280 76 L 298 76 L 308 108 L 316 76 L 326 28 L 334 76 L 354 76 Q 368 110 382 76 L 420 76 L 432 76 L 442 104 L 450 76 L 460 32 L 468 76 L 520 76"/>
+        <text class="ecg-ann-blue" x="348" y="118">冠状 T 倒置</text>
+        <text class="ecg-ann-muted" x="430" y="118">陈旧期留 Q 波</text>
+      `;
+    } else if (type === 'electrolyte') {
+      body = `
+        <text class="ecg-ann" x="16" y="16">高血钾：高尖对称“帐篷 T 波”</text>
+        <path class="ecg-wave-hi" d="M 16 88 L 40 88 Q 50 82 60 88 L 78 88 L 84 96 L 92 48 L 100 100 L 110 88 L 122 88 L 136 26 L 150 88 L 240 88"/>
+        <text class="ecg-ann" x="116" y="116">高尖T波(帐篷)</text>
+        <line x1="262" y1="12" x2="262" y2="122" class="ecg-base"/>
+        <text class="ecg-ann-blue" x="278" y="16">低血钾：ST 压低 + 明显 U 波</text>
+        <line x1="274" y1="84" x2="528" y2="84" class="ecg-base"/>
+        <path class="ecg-wave-alt" d="M 278 84 L 302 84 Q 310 74 318 84 L 340 84 L 344 90 L 350 38 L 356 92 L 366 92 L 386 92 Q 396 86 406 84 Q 424 62 442 84 L 520 84"/>
+        <text class="ecg-ann-blue" x="362" y="116">ST压低/T低平</text>
+        <text class="ecg-ann-blue" x="420" y="56">高大U波</text>
+      `;
+    } else if (type === 'digitalis') {
+      body = `
+        <text class="ecg-ann-blue" x="14" y="16">洋地黄效应：鱼钩样 ST-T（非停药指征）</text>
+        <line x1="12" y1="74" x2="246" y2="74" class="ecg-base"/>
+        <path class="ecg-wave-alt" d="M 18 74 L 44 74 Q 52 64 60 74 L 84 74 L 88 80 L 94 28 L 100 80 Q 112 104 134 90 Q 146 80 156 74 L 236 74"/>
+        <text class="ecg-ann-blue" x="98" y="116">鱼钩样改变</text>
+        <line x1="258" y1="12" x2="258" y2="122" class="ecg-base"/>
+        <text class="ecg-ann" x="272" y="16">洋地黄中毒：室早二联律（立刻停药!）</text>
+        <path class="ecg-wave" d="M 268 78 L 280 78 Q 286 70 292 78 L 304 78 L 308 38 L 312 88 L 315 78 Q 322 68 329 78 L 340 78"/>
+        <path class="ecg-wave-hi" d="M 340 78 L 352 28 Q 360 22 368 98 L 380 78 Q 392 104 406 78 L 424 78"/>
+        <path class="ecg-wave" d="M 424 78 L 434 78 Q 440 70 446 78 L 458 78 L 462 38 L 466 88 L 469 78 Q 476 68 483 78 L 494 78"/>
+        <path class="ecg-wave-hi" d="M 494 78 L 506 28 Q 514 22 522 98 L 532 78"/>
+        <text class="ecg-ann" x="342" y="118">1 正常 + 1 室早 = 二联律</text>
+      `;
+    }
+
+    return `<div class="ecg-wrap"><svg class="ecg-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escHtml(type)}">${grid}${body}</svg></div>`;
+  }
+
+  function getCheatTabMeta() {
+    const cs = DATA.cheatSheet;
+    return [
+      { key: 'keyTopics', label: `🎯 期末29大重点 (${(cs.keyTopics || []).length})`, short: '🎯 期末29大重点' },
+      { key: 'ecg',       label: `📈 心电图识别 (${(cs.ecg || []).length})`,       short: '📈 心电图识别' },
+      { key: 'systems',   label: `九大系统精要 (${(cs.systems || []).length})`,     short: '九大系统' },
+      { key: 'numbers',   label: `高频数值 (${(cs.numbers || []).length})`,         short: '高频数值' },
+      { key: 'drugs',     label: `首选药与禁忌 (${(cs.drugs || []).length})`,       short: '首选药与禁忌' },
+      { key: 'exams',     label: `首选与确诊检查 (${(cs.exams || []).length})`,     short: '检查' },
+      { key: 'signs',     label: `典型体征鉴别 (${(cs.signs || []).length})`,       short: '体征' },
+      { key: 'nursing',   label: `体位·氧疗·饮食·急救 (${(cs.nursing || []).length})`, short: '护理急救' },
+      { key: 'traps',     label: `12 处防踩雷 (${(cs.traps || []).length})`,        short: '防踩雷' }
+    ];
+  }
+
+  function countCheatMatches(tab, kw) {
+    const cs = DATA.cheatSheet;
+    const matchKw = text => !kw || String(text || '').toLowerCase().includes(kw);
+    if (tab === 'keyTopics') {
+      return (cs.keyTopics || []).filter(t =>
+        matchKw(t.module) || matchKw(t.title) || matchKw(t.highlight) ||
+        (t.tags || []).some(tg => matchKw(tg)) ||
+        (t.sections || []).some(sec => matchKw(sec.heading) || (sec.items || []).some(it => matchKw(it)))
+      ).length;
+    }
+    if (tab === 'ecg') {
+      return (cs.ecg || []).filter(e =>
+        matchKw(e.cat) || matchKw(e.title) || matchKw(e.clinical) || matchKw(e.tip) ||
+        (e.tags || []).some(tg => matchKw(tg)) ||
+        (e.features || []).some(f => matchKw(f))
+      ).length;
+    }
+    if (tab === 'systems') {
+      return (cs.systems || []).filter(c => matchKw(c.sys) || matchKw(c.disease) || (c.points || []).some(p => matchKw(p))).length;
+    }
+    if (tab === 'numbers') {
+      return (cs.numbers || []).filter(r => matchKw(r.sys) || matchKw(r.topic) || matchKw(r.value)).length;
+    }
+    if (tab === 'drugs') {
+      return (cs.drugs || []).filter(r => matchKw(r.type) || matchKw(r.item) || matchKw(r.detail || r.best)).length;
+    }
+    if (tab === 'exams') {
+      return (cs.exams || []).filter(r => matchKw(r.sys) || matchKw(r.disease) || matchKw(r.bestExam) || matchKw(r.note)).length;
+    }
+    if (tab === 'signs') {
+      return (cs.signs || []).filter(r => matchKw(r.cat) || matchKw(r.feature) || matchKw(r.disease)).length;
+    }
+    if (tab === 'nursing') {
+      return (cs.nursing || []).filter(r => matchKw(r.cat) || matchKw(r.scene) || matchKw(r.action)).length;
+    }
+    return (cs.traps || []).filter(r => matchKw(r.id) || matchKw(r.title) || matchKw(r.note)).length;
+  }
+
+  function renderCheatCrossHits(kw) {
+    const wrap = $('cheatCrossHits');
+    if (!wrap) return;
+    if (!kw) {
+      wrap.classList.add('hidden');
+      wrap.innerHTML = '';
+      return;
+    }
+    const hits = getCheatTabMeta()
+      .filter(m => m.key !== cheatState.tab)
+      .map(m => ({ ...m, cnt: countCheatMatches(m.key, kw) }))
+      .filter(m => m.cnt > 0);
+    if (!hits.length) {
+      wrap.classList.add('hidden');
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.classList.remove('hidden');
+    wrap.innerHTML = `<span>其他模块命中（点击直达）：</span>` + hits.map(h =>
+      `<button class="cs-cross-pill" data-cross-tab="${h.key}">${escHtml(h.short)} (${h.cnt})</button>`
+    ).join('');
+    wrap.querySelectorAll('.cs-cross-pill').forEach(btn => {
+      btn.onclick = () => {
+        cheatState.tab = btn.dataset.crossTab;
+        if (cheatState.tab === 'keyTopics') cheatState.ktMod = '全部';
+        if (cheatState.tab === 'ecg') cheatState.ecgCat = '全部';
+        if (cheatState.tab === 'systems') cheatState.sys = '全部';
+        renderCheat();
+      };
+    });
+  }
 
   function updateCheatTabLabels() {
-    const cs = DATA.cheatSheet;
-    const labelMap = {
-      keyTopics:  `🎯 期末29大重点 (${(cs.keyTopics || []).length})`,
-      systems:    `九大系统精要 (${(cs.systems || []).length})`,
-      numbers:    `高频数值 (${(cs.numbers || []).length})`,
-      drugs:      `首选药与禁忌 (${(cs.drugs || []).length})`,
-      exams:      `首选与确诊检查 (${(cs.exams || []).length})`,
-      signs:      `典型体征鉴别 (${(cs.signs || []).length})`,
-      nursing:    `体位·氧疗·饮食·急救 (${(cs.nursing || []).length})`,
-      traps:      `12 处防踩雷 (${(cs.traps || []).length})`
-    };
+    const labelMap = {};
+    getCheatTabMeta().forEach(m => { labelMap[m.key] = m.label; });
     $('cheatTabs').querySelectorAll('.tab-btn').forEach(btn => {
       if (labelMap[btn.dataset.tab]) btn.textContent = labelMap[btn.dataset.tab];
       btn.classList.toggle('active', btn.dataset.tab === cheatState.tab);
@@ -2274,6 +2694,22 @@
       wrap.querySelectorAll('.sub-pill').forEach(btn => {
         btn.onclick = () => {
           cheatState.ktMod = btn.dataset.csMod;
+          renderCheat();
+        };
+      });
+      return;
+    }
+    if (cheatState.tab === 'ecg') {
+      const cats = ['全部'];
+      (cs.ecg || []).forEach(e => { if (e.cat && !cats.includes(e.cat)) cats.push(e.cat); });
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = cats.map(c => {
+        const cnt = c === '全部' ? (cs.ecg || []).length : (cs.ecg || []).filter(e => e.cat === c).length;
+        return `<button class="sub-pill${cheatState.ecgCat === c ? ' active' : ''}" data-cs-ecg="${escHtml(c)}">${escHtml(c)} (${cnt})</button>`;
+      }).join('');
+      wrap.querySelectorAll('.sub-pill').forEach(btn => {
+        btn.onclick = () => {
+          cheatState.ecgCat = btn.dataset.csEcg;
           renderCheat();
         };
       });
@@ -2304,6 +2740,7 @@
     const cs = DATA.cheatSheet;
     const tab = cheatState.tab;
     const kw = (cheatState.kw || '').trim().toLowerCase();
+    renderCheatCrossHits(kw);
     const matchKw = text => !kw || String(text || '').toLowerCase().includes(kw);
     const wrap = $('cheatContent');
     let count = 0;
@@ -2342,6 +2779,38 @@
           </div>
         `;
       }).join('') : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的期末重点</div>';
+    } else if (tab === 'ecg') {
+      const items = (cs.ecg || []).filter(e => {
+        if (cheatState.ecgCat !== '全部' && e.cat !== cheatState.ecgCat) return false;
+        return matchKw(e.cat) || matchKw(e.title) || matchKw(e.clinical) || matchKw(e.tip) ||
+          (e.tags || []).some(tg => matchKw(tg)) ||
+          (e.features || []).some(f => matchKw(f));
+      });
+      count = items.length;
+      wrap.innerHTML = items.length ? items.map(e => {
+        const numStr = String(e.num || '').padStart(2, '0');
+        const tagsHtml = (e.tags || []).map(tg => {
+          const isHot = /致命|必考|必背|头号|高危|陷阱|对比/.test(tg);
+          return `<span class="kt-tag${isHot ? ' hot' : ''}">${escHtml(tg)}</span>`;
+        }).join('');
+        const featsHtml = (e.features || []).map(f => `<li>${formatInline(escHtml(f))}</li>`).join('');
+        const clinHtml = e.clinical ? `<div class="ecg-sub-note">🩺 <strong>临床与处置：</strong>${formatInline(escHtml(e.clinical))}</div>` : '';
+        const tipHtml = e.tip ? `<div class="kt-highlight">⚡ ${formatInline(escHtml(e.tip))}</div>` : '';
+        return `
+          <div class="cs-card">
+            <div class="cs-card-head">
+              <span class="kt-num">${numStr}</span>
+              <span class="badge badge-sys">${escHtml(e.cat)}</span>
+              <span>${escHtml(e.title)}</span>
+              ${tagsHtml}
+            </div>
+            ${renderEcgSvg(e.svg)}
+            <ul class="cs-points">${featsHtml}</ul>
+            ${clinHtml}
+            ${tipHtml}
+          </div>
+        `;
+      }).join('') : '<div style="text-align:center;color:var(--text-muted);padding:24px">未找到匹配的心电图识别卡</div>';
     } else if (tab === 'systems') {
       const items = (cs.systems || []).filter(c => {
         if (cheatState.sys !== '全部' && c.sys !== cheatState.sys) return false;
