@@ -315,16 +315,21 @@
       margin-top: 6px;
     }
     .pill-btn {
+      cursor: pointer;
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 8px;
       background: var(--purple-soft);
       color: var(--purple);
-      border: 1px solid transparent;
+      border: 1px solid rgba(124, 58, 237, 0.25);
       transition: all 0.15s;
     }
-    .pill-btn:hover { border-color: var(--purple); }
+    .pill-btn:hover {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
 
     /* Chapter Cards */
     .ch-grid {
@@ -1385,17 +1390,17 @@
         <div class="mode-desc">完整涵盖 11.1–11.4 全部单选题，每题均配专业解析</div>
       </button>
 
-      <div class="mode-card wide" style="cursor:default">
+      <div class="mode-card wide" id="cardExam" role="button" tabindex="0" style="cursor:pointer">
         <div class="mc-head">
           <span class="mode-icon purple">⏱️</span>
           <span class="mode-badge">模拟考</span>
         </div>
         <div class="mode-title">随机组卷模拟考试</div>
-        <div class="mode-desc">倒计时答题，交卷统一判分并回顾错题解析</div>
+        <div class="mode-desc">倒计时答题，交卷统一判分并回顾错题解析（点卡片默认 50 题）</div>
         <div class="exam-btns" style="flex-wrap:wrap">
-          <button class="pill-btn" id="btnExam50">50题 / 45分</button>
-          <button class="pill-btn" id="btnExam100">100题 / 90分</button>
-          <button class="pill-btn" id="btnExamUnseenWrong">仅未做与错题</button>
+          <button class="pill-btn" id="btnExam50">▶ 50题 / 45分</button>
+          <button class="pill-btn" id="btnExam100">▶ 100题 / 90分</button>
+          <button class="pill-btn" id="btnExamUnseenWrong">🎯 仅未做与错题</button>
         </div>
       </div>
 
@@ -2945,9 +2950,18 @@
     const list = store.favs.map(id => Q_MAP.get(id)).filter(Boolean);
     startSession('我的收藏夹', list, 'practice');
   };
-  $('btnExam50').onclick = () => startSession('随机模拟考（50题）', shuffleArr(ALL_QS).slice(0, 50), 'exam', { duration: 45 * 60 });
-  $('btnExam100').onclick = () => startSession('随机模拟考（100题）', shuffleArr(ALL_QS).slice(0, 100), 'exam', { duration: 90 * 60 });
-  $('btnExamUnseenWrong').onclick = () => {
+  const openExam50 = () => startSession('随机模拟考（50题）', shuffleArr(ALL_QS).slice(0, 50), 'exam', { duration: 45 * 60 });
+  $('cardExam').onclick = openExam50;
+  $('cardExam').onkeydown = e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === $('cardExam')) {
+      e.preventDefault();
+      openExam50();
+    }
+  };
+  $('btnExam50').onclick = e => { e.stopPropagation(); openExam50(); };
+  $('btnExam100').onclick = e => { e.stopPropagation(); startSession('随机模拟考（100题）', shuffleArr(ALL_QS).slice(0, 100), 'exam', { duration: 90 * 60 }); };
+  $('btnExamUnseenWrong').onclick = e => {
+    e.stopPropagation();
     const pool = ALL_QS.filter(q => !store.records[q.id] || store.wrongBook.includes(q.id));
     if (!pool.length) { showToast('太棒了！目前没有未做题或错题'); return; }
     const picked = shuffleArr(pool).slice(0, 50);
