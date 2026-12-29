@@ -348,7 +348,7 @@
     }
     .ch-card:hover { border-color: var(--primary); transform: translateY(-1px); }
     .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
-    .ch-head-right { display: flex; align-items: center; gap: 6px; }
+    .ch-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ch-exam-btn {
       font-size: 11.5px;
       font-weight: 600;
@@ -361,6 +361,18 @@
       transition: all 0.15s;
     }
     .ch-exam-btn:hover { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .ch-redo-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(217, 119, 6, 0.32);
+      background: var(--warning-soft);
+      color: var(--warning);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ch-redo-btn:hover { background: var(--warning); border-color: var(--warning); color: #fff; }
     .ch-tag { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 6px; }
     .ch-meta { font-size: 12px; color: var(--text-muted); }
     .ch-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
@@ -1612,6 +1624,7 @@
         </div>
         <button class="icon-btn" id="btnFavToggle" title="收藏/取消收藏">☆</button>
         <button class="icon-btn" id="btnOpenSheet">答题卡</button>
+        <button class="icon-btn" id="btnResetGroup" title="清空当前范围已答记录，从第1题重做">↻ <span class="btn-label">重做本组</span></button>
         <button class="icon-btn" id="btnToggleOpts" title="练习设置">⚙️</button>
       </div>
       <div class="settings-row hidden" id="quizSettings">
@@ -2108,6 +2121,7 @@
         <div class="ch-head">
           <span class="ch-tag">${escHtml(ch.id)}</span>
           <div class="ch-head-right">
+            <button class="ch-redo-btn" data-ch-redo="${escHtml(ch.id)}" title="清空本章作答记录并从第1题重做">↻ 重做</button>
             <button class="ch-exam-btn" data-ch-exam="${escHtml(ch.id)}" title="按本章随机组卷模拟考">⏱ 随机组卷</button>
             <span class="ch-meta">${done} / ${qs.length} 题（${p}%）</span>
           </div>
@@ -2120,6 +2134,19 @@
         if ((e.key === 'Enter' || e.key === ' ') && e.target === card) {
           e.preventDefault();
           startSession(`${ch.id} ${ch.name}`, qs, 'practice');
+        }
+      };
+      card.querySelector('[data-ch-redo]').onclick = e => {
+        e.stopPropagation();
+        if (done > 0) {
+          if (!confirm(`确定清空「${ch.id} ${ch.name}」已做的 ${done} 道题作答记录并从第 1 题重新刷吗？（错题本、历史曾错次数与收藏夹均保留）`)) return;
+          qs.forEach(q => { delete store.records[q.id]; });
+          saveStore();
+          startSession(`${ch.id} ${ch.name}`, qs, 'practice');
+          showToast(`已清空 ${ch.id} 作答记录，开始重做`);
+        } else {
+          startSession(`${ch.id} ${ch.name}`, qs, 'practice');
+          showToast('本章尚未作答，已为你从第 1 题开始');
         }
       };
       card.querySelector('[data-ch-exam]').onclick = e => {
@@ -2184,6 +2211,15 @@
     }
     $('filterStatus').value = 'all';
     $('filterStatus').classList.toggle('hidden', isScoped || mode === 'exam' || mode === 'examReview');
+    const resetGroupBtn = $('btnResetGroup');
+    const showResetGroup = !isScoped && mode !== 'exam' && mode !== 'examReview';
+    resetGroupBtn.classList.toggle('hidden', !showResetGroup);
+    if (showResetGroup) {
+      const isChapter = /^11\.\d\b/.test(title);
+      const label = isChapter ? '重做本章' : '重做本组';
+      resetGroupBtn.innerHTML = `↻ <span class="btn-label">${label}</span>`;
+      resetGroupBtn.title = isChapter ? '清空本章已答记录，从第1题重做' : '清空当前范围已答记录，从第1题重做';
+    }
 
     if (mode === 'exam') {
       $('examTimer').classList.remove('hidden');
@@ -3117,6 +3153,29 @@
     saveStore();
     renderQuestion();
     showToast('已清空本组作答，可重新刷题');
+  };
+  $('btnResetGroup').onclick = () => {
+    const doneCnt = session.baseList.filter(q => !!store.records[q.id]).length;
+    const isChapter = /^11\.\d\b/.test(session.title);
+    const unit = isChapter ? '本章' : '本组';
+    if (doneCnt === 0) {
+      session.filterStatus = 'all';
+      $('filterStatus').value = 'all';
+      session.list = session.baseList.slice();
+      session.index = 0;
+      renderQuestion();
+      showToast(`${unit}尚未作答，已回到第 1 题`);
+      return;
+    }
+    if (!confirm(`确定清空「${session.title}」已做的 ${doneCnt} 道题作答记录并从第 1 题重新刷吗？（错题本、历史曾错次数与收藏夹均保留）`)) return;
+    session.baseList.forEach(q => { delete store.records[q.id]; });
+    session.filterStatus = 'all';
+    $('filterStatus').value = 'all';
+    session.list = session.baseList.slice();
+    session.index = 0;
+    saveStore();
+    renderQuestion();
+    showToast(`已清空${unit}作答记录，从第 1 题开始重做`);
   };
   $('filterStatus').onchange = e => applyStatusFilter(e.target.value);
   $('btnResultHome').onclick = renderHome;
