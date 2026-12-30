@@ -1573,7 +1573,7 @@
     <div class="sys-grid" id="systemGrid"></div>
 
     <div class="footer-bar">
-      <span>内科护理学第 11 章刷题复习系统 · 数据更新 2026-12-23 · 仅供学习复习使用</span>
+      <span>内科护理学第 11 章刷题复习系统 · 数据更新 2026-12-30 · 仅供学习复习使用</span>
       <button class="danger-link" id="btnResetAll">清除全部本地学习进度</button>
     </div>
   </section>
@@ -1729,7 +1729,7 @@
     </div>
     <div class="modal-body">
       <div class="tabs" id="cheatTabs">
-        <button class="tab-btn active" data-tab="keyTopics">🎯 期末29大重点</button>
+        <button class="tab-btn active" data-tab="keyTopics">🎯 期末38大重点</button>
         <button class="tab-btn" data-tab="ecg">📈 心电图识别</button>
         <button class="tab-btn" data-tab="systems">九大系统精要</button>
         <button class="tab-btn" data-tab="numbers">高频数值</button>
@@ -1740,7 +1740,7 @@
         <button class="tab-btn" data-tab="traps">12 处防踩雷</button>
       </div>
       <div class="cs-filter-row">
-        <input type="text" class="search-input" id="cheatSearch" placeholder="在当前模块筛选（支持跨模块直达提示，如：f波、F波、病理性Q波、室颤、糖尿病、甲亢、肺心病）...">
+        <input type="text" class="search-input" id="cheatSearch" placeholder="在当前模块筛选（支持跨模块直达提示，如：脑出血、癫痫、肺结核、艾滋病、f波、糖尿病、甲亢）...">
         <span class="cs-count" id="cheatCount"></span>
       </div>
       <div class="cs-cross-hits hidden" id="cheatCrossHits"></div>
@@ -2819,7 +2819,7 @@
   function getCheatTabMeta() {
     const cs = DATA.cheatSheet;
     return [
-      { key: 'keyTopics', label: `🎯 期末29大重点 (${(cs.keyTopics || []).length})`, short: '🎯 期末29大重点' },
+      { key: 'keyTopics', label: `🎯 期末38大重点 (${(cs.keyTopics || []).length})`, short: '🎯 期末38大重点' },
       { key: 'ecg',       label: `📈 心电图识别 (${(cs.ecg || []).length})`,       short: '📈 心电图识别' },
       { key: 'systems',   label: `九大系统精要 (${(cs.systems || []).length})`,     short: '九大系统' },
       { key: 'numbers',   label: `高频数值 (${(cs.numbers || []).length})`,         short: '高频数值' },
